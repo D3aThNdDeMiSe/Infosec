@@ -1,0 +1,31 @@
+Final Project Submission Announcement (Research Paper)
+
+Dear All,
+
+The due date for the Final Project Submission (Research Article) is 03-05-2026.
+All students are required to submit a complete, fully implemented, and publication-ready research paper prepared strictly according to IEEE Transactions format.
+
+1. Paper Quality & Completeness
+The paper must be fully implemented (not conceptual). Include dataset details, methodology, experiments, results, and conclusion. The work should demonstrate a novel contribution.
+2. IEEE Transactions Formatting
+Follow IEEE Transactions format (double-column). Include Abstract, Introduction, Literature Review, Methodology, Results & Discussion, and Conclusion.
+3. Similarity & Academic Integrity
+Similarity Index must be below 10%. Avoid plagiarism. Any copied work will be rejected.
+4. AI Usage Limit
+AI-generated content must be below 20%. The paper should reflect your own understanding and work.
+5. References
+Use latest papers (2020–2026). Include at least 35–45 citations. Follow IEEE referencing style.
+6. Results Section
+Clearly mention base paper with reference, comparison results, and evaluation metrics (Accuracy, F1-score, etc.). Include tables and graphs.
+7. Data Availability Statement
+Provide dataset description and working link (Google Drive / GitHub / repository).
+8. Reproducibility
+Code and results should be clear, reproducible, and properly explained.
+
+Important Notes
+Any submission above similarity limit, without implementation, or missing references/dataset link will be rejected.
+
+Final Reminder
+This is a publishable-quality research paper. Ensure originality, technical depth, and professional presentation.
+
+Best of luck to all of you!

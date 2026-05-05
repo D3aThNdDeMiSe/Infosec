@@ -1,0 +1,1730 @@
+
+--- Page 1 ---
+Image steganalysis using active 
+learning and hyperparameter 
+optimization
+Li Bohang1, Ningxin Li2, Jing Yang3, Osama Alfarraj4, Fahad Albelhai4, Amr Tolba4,  
+Zaffar Ahmed Shaikh5,9, Roohallah Alizadehsani6, Paweł Pławiak7,8 & Por Lip Yee3
+Image steganalysis, detecting hidden data in digital images, is essential for enhancing digital security. 
+Traditional steganalysis methods typically rely on large, pre-labeled image datasets, which are difficult 
+and costly to compile. To address this, this paper introduces an innovative approach that combines 
+active learning and off-policy Deep Reinforcement Learning (DRL) to improve image steganalysis 
+with minimal labeled data. Active learning allows the model to intelligently choose which unlabeled 
+images should be annotated, thus reducing the amount of labeled data needed for effective training. 
+Traditional active learning strategies often use static selection methods that restrict flexibility and 
+do not adjust well to dynamic environments. To overcome this, our method incorporates off-policy 
+DRL for strategic data selection. The off-policy in DRL can increase sample efficiency and significantly 
+enhance learning outcomes. We also use the Differential Evolution (DE) algorithm to fine-tune the 
+hyperparameters of the model, reducing its sensitivity to different settings and ensuring more stable 
+results. Our testing on the extensive BossBase 1.01 and BOWS-2 datasets demonstrates the robust 
+ability of the approach to distinguish between unaltered and steganographic images, achieving an 
+average F-measure of 93.152% on BossBase 1.01 and 91.834% on the BOWS-2 dataset. In summary , 
+this research enhances digital security by employing advanced image steganalysis to detect hidden 
+data, significantly improving detection accuracy with minimal labeled data.
+Keywords Image steganalysis, Active learning, Reinforcement learning, Convolutional neural network, 
+Differential evolution
+The internet currently hosts countless images that people use to chronicle their lives, express emotions, and 
+pursue various interests1. Regrettably, the development of image steganography software has enabled criminal 
+organizations to embed hidden messages within ordinary images. These messages are designed to mimic the 
+random noise created by camera sensors and electronic circuitry, making it impossible to detect their presence 
+with just the human eye. This poses a significant threat to public safety2,3. In response, researchers are actively 
+developing sophisticated image steganalysis techniques to identify and neutralize these hidden communications, 
+thus addressing the potential dangers they pose to society4.
+Image steganography, which subtly incorporates data within visual content, has become a critical method for 
+secure, hidden communication5. The success of this technique lies in the advanced algorithms that expertly weave 
+secret messages into the intricate visual data, ensuring that the integration is flawless without any noticeable 
+distortions or statistical anomalies. This careful manipulation maintains the secrecy of the embedded data6. By 
+embedding the covert data seamlessly into images, image steganography enables discreet communication while 
+maintaining an appearance of normalcy. This approach is crucial in secure data transfer and watermarking, 
+1Data science, Shopee, Singapore 118265, Singapore. 2Fu Foundation School of Engineering and Applied Science, 
+Columbia University, New York 10027, USA. 3Department of Computer System and Technology, Faculty of Computer 
+Science and Information Technology, Universiti Malaya, 50603 Kuala Lumpur, Malaysia. 4Computer Science 
+Department, Community College, King Saud University, 11437 Riyadh, Saudi Arabia. 5Department of Computer 
+Science and Information Technology, Benazir Bhutto Shaheed University Lyari, Karachi 75660, Pakistan. 6Institute 
+for Intelligent Systems Research and Innovation (IISRI) Deakin University, Waurn Ponds, Australia. 7Department 
+of Computer Science, Faculty of Computer Science and Telecommunications, Cracow University of Technology, 
+Warszawska 24, 31-155 Krakow, Poland. 8Institute of Theoretical and Applied Informatics, Polish Academy of 
+Sciences, Bałtycka 5, 44-100 Gliwice, Poland. 9School of Engineering, École Polytechnique Fédérale de Lausanne, 
+1015 Lausanne, Switzerland. email: s2147529@siswa.um.edu.my; pawel.plawiak@pk.edu.pl
+OPEN
+Scientific Reports  |         (2025) 15:7340 1 | https://doi.org/10.1038/s41598-025-92082-w
+www.nature.com/scientificreports
+
+--- Page 2 ---
+where protecting confidential information is paramount, highlighting its essential role in modern information 
+security strategies7.
+In contrast, steganalysis methods are dedicated to detecting, modifying, or eliminating this concealed data 
+within steganographic images. Steganalysis techniques are generally divided into two primary categories8: the 
+first set seeks to determine the presence or absence of hidden data in digital media, while the second set strives 
+to extract the actual content of the hidden data. Regarding processing domains, steganalysis methods fall into 
+four main categories: statistical analysis9,10, transform domain analysis11,12, blind/universal steganalysis13,14, 
+and spread-spectrum steganalysis15,16. Statistical analysis examines the statistical properties of an image, like 
+pixel value distributions and the relationships between pixels, to spot anomalies that indicate steganography. 
+Transform domain analysis delves into images within transformed domains, such as Fourier and Discrete Cosine 
+Transforms (DCT)17, identifying how steganographic algorithms alter image coefficients, thus providing insight 
+into the impact of data embedding. Blind/universal steganalysis leverages machine learning and statistical 
+techniques to detect steganography without prior knowledge of the specific embedding methods. It makes a 
+versatile tool capable of identifying various steganographic practices from patterns in extensive datasets. Finally, 
+spread-spectrum steganalysis focuses on analyzing images where data is dispersed across a broad frequency 
+spectrum, employing advanced techniques to detect minute variations in spectral properties, a task complicated 
+by low signal-to-noise ratios. Each method offers a unique strategy for revealing hidden data within digital 
+images, bolstering digital communications security measures18.
+Over the past few years, deep learning, particularly Convolutional Neural Networks (CNNs), has 
+revolutionized the field of image steganalysis19. However, CNN models require vast labeled datasets, which are 
+often impractical to obtain due to the time and cost involved in manually annotating images20,21. Active learning 
+has emerged as a promising solution to reduce labeling costs by selecting the most informative annotated 
+samples22. A significant hurdle in active learning involves formulating a selection criterion that genuinely 
+enhances the training of the model23. Initially, research in data selection focused on two key approaches24: gauging 
+the uncertainty of unlabeled data to determine their informativeness and assessing the representativeness of 
+data based on their distribution patterns. Recent developments have combined these approaches, tailoring them 
+specifically for CNN architectures25. This integration leverages the capability of CNNs to extract features and 
+implement both traditional and novel data selection techniques. However, while conventional methods typically 
+select single samples each cycle, adapting these methods to CNNs, which process data in batches, can introduce 
+inefficiencies. This might not fully leverage the capabilities of CNNs, potentially leading to less-than-optimal 
+results and extended training durations26. To address these challenges, we integrate off-policy DRL with active 
+learning. This combination improves the ability of the model to select informative samples and increases training 
+efficiency.
+DRL offers a promising solution to improve active learning in image steganalysis by dynamically adjusting 
+the sample selection process. Traditional methods often fail to effectively link data selection with model training, 
+but DRL optimizes this by continuously selecting the most relevant samples from the unlabeled data27. Unlike 
+conventional methods, DRL adapts to the evolving understanding of the model during training, ensuring that the 
+most relevant data points are labeled and added to the model28. To improve this process, we use off-policy DRL, 
+which allows the model to learn from past experiences, boosting sample efficiency and speeding up convergence 
+to optimal policies. This combination of active learning and DRL significantly enhances model performance, 
+reducing the need for extensive labeled data while improving accuracy in detecting hidden image messages29.
+One of the challenges with DRL is its sensitivity to hyperparameters, which can significantly affect the 
+performance of the model. To tackle this issue, researchers have investigated various optimization methods, 
+such as grid search and genetic algorithms30. Grid search, although straightforward and practical for elementary 
+parameter arrays, tends to falter when dealing with intricate settings31. Genetic algorithms, on the other hand, 
+offer more flexibility for complicated parameter setups but usually require hyperparameters to be defined as 
+discrete values, which can limit their applicability32,33. As an alternative, metaheuristic algorithms such as DE34 
+are gaining prominence. DE enhances the process by merging population-based optimization with adaptive 
+mutations, leading to more effective hyperparameter tuning35. This method surpasses the limitations of grid 
+search and genetic algorithms by offering a more dynamic optimization solution that can efficiently handle 
+discrete and continuous parameters36.
+This study introduces an active learning model for image steganalysis that utilizes off-policy-enhanced DRL 
+and the DE algorithm for hyperparameter optimization. Using DE, we fine-tune the hyperparameters of the 
+off-policy DRL model for optimal performance, enhancing the effectiveness of our steganalysis approach. This 
+synergy between DRL and DE overcomes the limitations of traditional active learning and CNN-based methods, 
+resulting in more robust and efficient image steganalysis. Our evaluations on the extensive BossBase 1.01 and 
+BOWS-2 datasets confirm that our model effectively differentiates between untouched and steganographic 
+images, consistently achieving an average F-measure over 90% on both datasets. The main contributions of the 
+model are outlined as follows:
+• The model employs an active learning framework that features a cyclical process of sampling and labeling 
+from an unlabeled dataset. This method moves away from traditional static heuristic approaches, promoting 
+the development of a dynamic data selection strategy. This strategy suits real-world conditions, where data 
+distributions and critical samples often change. Such adaptability decreases the reliance on labeled data, there -
+by improving the efficiency of training for the model.
+• The model uses off-policy PPO to autonomously formulate strategies for data selection that boost its accuracy 
+and learning progression. Off-policy PPO enables the model to utilize data from various policy iterations, not 
+limited to the current ones. This expansion of learning sources optimizes the use of available data, accelerating 
+Scientific Reports  |         (2025) 15:7340 2 | https://doi.org/10.1038/s41598-025-92082-wwww.nature.com/scientificreports/
+--- Page 3 ---
+the progress of the model toward optimal policies and fortifying its performance in complex tasks like image 
+steganalysis.
+• The DE algorithm is employed for hyperparameter tuning of the DRL model. Accurate hyperparameter ad -
+justment is vital for maximizing model performance, and DE offers a methodical and practical approach 
+to exploring hyperparameter configurations. This technique excels over more straightforward methods by 
+tailoring to the specific requirements of the model, which can differ significantly across various datasets and 
+challenges in steganalysis.
+The structure of this paper is organized as follows: Sect.  “ Related work ” offers an overview of the existing 
+literature on the subject. Section “ Prerequisites ” introduces the prerequisites for understanding our methods, 
+while Sect. “ The proposed model ” describes our proposed approach. Section “ Empirical evaluation ” details the 
+results of our empirical experiments and their analysis. Finally, Sect. “ Conclusion ” summarizes our findings and 
+suggests directions for future research.
+Related work
+The literature review is divided into two main sections: the first focuses on steganography, and the second 
+explores steganalysis.
+Steganography
+Image steganography approaches strive to embed covert messages invisibly within an ordinary-looking image. 
+In this manner, even if observers discern alterations in the image for steganography purposes, they remain 
+unaware of the clandestine data concealed inside because the appearance remains typical of any standard 
+image. Currently, the strategies employed for image steganography are categorized into three main types: 
+basic steganography37–39, involving straightforward methods of data insertion; adaptive steganography40,41, 
+which tailors the embedding techniques to the characteristics of the image; and deep learning-enhanced 
+steganography42,43, which utilizes sophisticated artificial intelligence techniques to refine the embedding process 
+and further obscure the embedded data.
+Basic steganography techniques, though straightforward and frequently employed for entertainment on 
+digital platforms, often produce identifiable alterations in an image. Essa and Wu et al.44 introduced a novel 
+enhancement to traditional steganography techniques called Multibit Least Significant Bit Matching (MLSBM) 
+Steganography. This method innovatively extends the Least Significant Bit Matching approach by allowing 
+multiple data bits to be encoded per pixel in each channel. MLSBM Steganography effectively preserves the 
+structure of the original image, reducing the visual detectability of embedded data compared to other techniques 
+that embed an equivalent amount of information. This advancement addresses the classic trade-off between data 
+payload and detection risk in image steganography. Nashat and Mamdouh et al.45 proposed an improved image 
+steganography method that enhances steganographic image quality while embedding more data. Integrating 
+Least Significant Bit (LSB) modification with Hough Transform aims to improve data hiding efficacy. Initially, 
+an advanced edge detection filter accurately identifies edge areas where LSBs of pixels are inverted to maintain 
+image quality. Subsequently, LSBs in smoother image regions are also modified, optimizing the imperceptibility 
+and capacity of the embedded data. This approach seeks to balance a high data payload with minimal impact on 
+the visual quality of the image.
+Adaptive steganography has become the method of choice due to its superior ability to conceal messages. It 
+embeds secret messages within complex regions of an image, employing advanced techniques like Syndrome 
+Trellis Codes (STCs) to integrate data into the visual content seamlessly. Pramanik et al.46 introduced an 
+innovative steganography method that combines spatial adaptive and wavelet-based techniques for discreetly 
+embedding data into electronic media. The method uses an edge intensity criterion to select appropriate 
+embedding coefficients via the high-frequency sub-bands of the wavelet transform, optimized through a genetic 
+algorithm. This hybrid approach enhances the Peak Signal-to-Noise Ratio (PSNR) of the steganographic image, 
+ensuring robustness against various steganalysis attacks. Xie et al.47 proposed a groundbreaking post-processing 
+strategy for adaptive image steganography called post-cost-optimization. This method refines embedding costs 
+without needing to train GANs. It uses a pre-trained convolutional neural network to derive a gradient map from 
+a cover image, which is then smoothed and used to update the steganography cost map, facilitating the creation 
+of optimized steganographic images. Zhang et al.48 introduced a novel steganography method called the Joint 
+Adaptive Robust Steganography Network (JARS-Net). This network features a Hierarchical Attentive Invertible 
+(HAI) mechanism for adaptive feature adjustment across varying depths and scales. Additionally, Adaptive 
+Key Learning (AKL) is used to generate responsive keys, enhancing secret recovery despite diverse distortions. 
+This integration ensures the effective extraction of secret images from steganographic images, improving both 
+concealment and robustness in communications.
+Applications of deep learning in steganography are diverse and fall into four primary subcategories: (1) 
+techniques driven by synthesis49,50, (2) generation of probability maps51,52, (3) techniques for countering 
+CNN-based steganalysis53, and (4) strategies based on a three-party game54. Li et al.49 introduced an 
+innovative coverless image steganography method that embeds a color secret image into a similarly sized color 
+steganographic image without using cover images. This technique includes two sub-networks: SynthesisNet 
+for image-to-image translation and RevealNet for secret image recovery. SynthesisNet employs cross-domain 
+image synthesis from source and reference images, enabling customized steganographic image semantics and 
+styles, enhancing authenticity, and reducing detection risks. Huang et al.50 presented a hybrid synthesis-mapping 
+framework for Steganography Without Embedding (SWE), addressing current limitations. This approach 
+combines a disentanglement auto-encoder for image synthesis with an image mapping module that uses block 
+statics hash matching to conceal compressed extraction errors, requiring fewer container images and enhancing 
+Scientific Reports  |         (2025) 15:7340 3 | https://doi.org/10.1038/s41598-025-92082-wwww.nature.com/scientificreports/
+--- Page 4 ---
+secret message recovery accuracy. This method uniquely merges synthesis-based and mapping-based strategies, 
+optimizing payload capacity and undetectability. Huo et al.51 introduced the Chaotic Mapping-Enhanced Image 
+Steganography Network (CHASE), a novel strategy for embedding multiple color images within a single grayscale 
+image. This method uses chaotic mapping and image permutation to minimize perceptual differences between 
+container and cover images, enhancing steganographic security. CHASE integrates Generative Adversarial 
+Networks (GANs) to maintain high image fidelity even at large-capacity scales, effectively balancing security 
+and image quality and showing exceptional resistance to steganalysis. Rubaie et al.52 proposed dual image 
+steganography methods—lossless and lossy—integrating cryptography and steganography techniques utilizing 
+three distinct chaotic maps to maximize information security. In the cryptographic phase, two chaotic maps 
+encrypt the data, while another map in the steganographic phase embeds the encrypted message into the least 
+significant bits of pixels in a double-precision image. This method leverages the extensive bit redundancy in 64-
+bit per pixel grayscale images for secure, high-capacity data concealment. Amit et al.53 introduced Adversarial 
+Embedding (ADV-EMB) to enhance image steganography by countering machine learning-based steganalysis. 
+This approach subtly modifies image pixels using gradients back-propagated from a CNN steganalyzer, aiming 
+to deceive it while minimizing data recovery loss. ADV-EMB adjusts pixel alterations based on the likelihood of 
+reversing gradient directions, creating steganographic images that effectively resist detection by advanced CNN-
+based steganalysers and improve embedded data security against sophisticated analytical attacks. Kumar and 
+Soundrapandiyan et al.54 proposed enhancing video steganography with a cooperative game theory approach. 
+This framework involves segmenting cover videos, preprocessing secret images, and embedding these images 
+into selected Regions of Interest (ROI) identified by motion vectors. To balance the competing quality factors of 
+invisibility, payload capacity, and robustness, a cooperative 3-player game theory model is applied, optimizing 
+trade-offs using the Iterative Elimination of Strictly Dominant Strategies (IESDS) method. This strategy 
+significantly refines both the quality and security of the video steganography system.
+Steganalysis
+Recent advances in deep learning and neural networks have dramatically changed the landscape of image 
+steganalysis. Unlike traditional methods that rely on manually selected features, CNN-based techniques use 
+learning algorithms like backpropagation to automate feature extraction55. Bravo-Ortiz et al.56 developed 
+a convolutional vision transformer for spatial domain image steganalysis. This innovative model merges 
+convolutional layers with attention mechanisms to detect local and global steganographic noise effectively. 
+The model comprises three main stages: preprocessing, which uses both trainable and fixed filters to highlight 
+steganographic noise; noise analysis, enhanced by Squeeze-and-Excitation blocks for increased sensitivity; 
+and a classification stage that utilizes the combined capabilities of convolutional and transformer networks 
+to analyze steganographic patterns in depth. Zhou et al.57 introduced a novel neural network tailored for the 
+steganalysis of medical images, which might be compromised during exchanges between Picture Archiving and 
+Communication Systems (PACS) or telemedicine sessions. This network first extracts global texture features 
+tailored to various image regions, then employs multi-head self-attention and deep convolution blocks to detect 
+hidden steganographic images, offering improved convergence and higher accuracy at lower embedding rates. 
+Jeyaprakash et al.58 proposed a three-step steganalysis method to detect steganographic images within cover 
+images while maintaining visual quality. This method starts with a preprocessing phase to enhance image 
+clarity, followed by feature extraction using the Mustard Honey Bee optimization algorithm for dimensionality 
+reduction. It concludes with classification through a Hidden Steganographic Visual Geometry Group (HSVGG)-
+based CNN. This approach addresses the ongoing challenges steganographers and steganalysers face by 
+leveraging advanced deep-learning techniques. Ntivuguruzwa et al.59 developed a new CNN architecture to 
+improve the detection of hidden data in digital media and stabilize training in spatial domain images. This 
+method includes three stages: preprocessing using spatial rich model filters to amplify image noise from data 
+hiding, feature extraction using two-dimensional depthwise separable convolutions to improve the signal-to-
+noise ratio and regular convolutions for modeling local features, and classification using multi-scale average 
+pooling to aggregate features effectively. This is followed by three fully connected layers that transform the final 
+feature maps into class probabilities using the softmax function. This structured approach enhances accuracy and 
+reduces training times. Vijjapu et al.60 introduced a comprehensive steganalysis technique to counter modern 
+steganography often used in illicit activities, including terrorism. This method employs a robust mechanism 
+to extract and classify data embedded within digital images, effectively detecting concealed information 
+regardless of the steganographic technique used. The technique was tested against popular tools like Xiao and 
+OpenPuff, demonstrating notable efficacy in color and grayscale images. Liu et al.61 proposed a novel image 
+steganalysis method that combines an attention mechanism with transfer learning to enhance feature extraction 
+and improve detection performance, particularly in images with low embedding rates. This method utilizes a 
+convolutional network model incorporating a preprocessing layer, a transposed convolutional layer, an ordinary 
+convolutional layer, and a fully connected layer. The efficient channel attention module, positioned after the 
+ordinary convolutional layer, focuses on steganographic regions to adaptively adjust feature weights. Transfer 
+learning is applied to migrate features from high to low embedding rates, optimizing the steganalysis process. 
+Butora et al.2 explored enhancements to a deep learning detector designed for recognizing image steganography, 
+specifically leveraging the impact of Joint Photographic Experts Group (JPEG) compression on image structure. 
+This study reveals that, in a controlled setup, the logits of the classifier conform to a Gaussian distribution, 
+varying linearly with image size. Eliminating padding within the CNN maintains the stability of the mean in the 
+logit distribution across various image sizes. This establishes a theoretically informed false positive threshold 
+applicable to a broad range of image dimensions, enhancing the accuracy of the detector in identifying non-
+adaptive and content-adaptive steganographic techniques.
+Scientific Reports  |         (2025) 15:7340 4 | https://doi.org/10.1038/s41598-025-92082-wwww.nature.com/scientificreports/
+--- Page 5 ---
+The use of DRL in steganalysis has been investigated in a few studies, highlighting its potential applications 
+in this field5. Sun et al.62 introduced an innovative image steganalysis model that combines dilated convolution 
+techniques with a Mutual Learning-based Artificial Bee Colony (ML-ABC) approach and RL. This model uses 
+convolutional neural networks to extract features and RL to handle uneven datasets. The ML-ABC method 
+optimizes initial weight training, enhancing solution candidates. Al-Obaidi et al.63 presented a cutting-edge 
+image steganalysis approach using advanced reinforcement learning techniques and online data augmentation. 
+Their model employs triple parallel dilated convolutions to extract and synthesize feature vectors, aiding in 
+classification tasks. The sophisticated RL framework addresses dataset imbalance, treating samples as states 
+in decision-making sequences, with the network functioning as the agent. Data augmentation with images 
+generated by Generative Adversarial Networks (GANs) and a regularization mechanism to overcome GAN-
+related challenges enhances classification accuracy. Wang et al.12 proposed a reinforcement learning-based 
+method for linguistic steganalysis to address performance drops due to data distribution changes. This method 
+uses an agent (step analyzer) within a GloVe observation space, utilizing the Actor and Critic modules. The 
+pre-training phase strengthens these modules with original data, while the fine-tuning phase optimizes them 
+with reinforcement training on transformed data, enhancing feature extraction and providing an autonomous 
+training solution.
+Table  1 presents various methods used in image steganalysis, emphasizing their reliance on deep learning 
+techniques, especially CNNs. While these methods have advanced the field, they often depend on extensive, 
+pre-labeled image datasets, posing significant challenges in terms of time and cost. This dependency limits their 
+practical applicability and scalability in real-world scenarios where acquiring labeled data is often impractical. 
+Active learning offers a promising solution to this problem by reducing labeling costs by selecting the most 
+informative samples. Traditional active learning strategies often use inflexible static selection methods and need 
+help to adapt to dynamic environments.
+Moreover, steganalysis methods rely on manually set hyperparameters, leading to inefficiencies and 
+suboptimal performance in complex scenarios. To address the limitations of manual tuning, researchers have 
+explored various automated optimization strategies, such as grid search and genetic algorithms. Although 
+grid search is effective for simple parameters, it scales poorly with complex configurations and can become 
+computationally expensive. Genetic algorithms are more flexible because they adapt parameters dynamically, 
+but they often require parameters to be discrete, limiting their use in some applications.
+To overcome these challenges, this article introduces an approach that significantly enhances model 
+performance while minimizing the dependency on labeled data and hyperparameters. By integrating off-
+policy DRL for the dynamic data selection in active learning and employing the DE algorithm for more precise 
+hyperparameter optimization, our method addresses the core limitations of previous models. We aim to expand 
+the toolkit for image steganalysis with this theoretically innovative and practically viable method tailored to 
+meet the demands of contemporary digital security challenges.
+Prerequisites
+This section briefly introduces RL, PPO, Trust Region Policy Optimization (TRPO), and DE.
+RL
+RL is a method in machine learning wherein an agent learns to make decisions through actions that maximize 
+the rewards it garners from its environment. This learning paradigm is organized as a sequence of Markov 
+Authors Method Contribution Limitation
+Bravo-Ortiz 
+et al.56Convolutional vision 
+transformerMerges convolutional layers with attention mechanisms to 
+effectively detect local and global noiseRequires specific preprocessing, computationally intensive.
+Zhou et al.57 Neural network for medical 
+image steganalysisTailors feature extraction to image regions, improves accuracy 
+with multi-head self-attentionSlower convergence rates and higher computational 
+demands on diverse datasets
+Jeyaprakash 
+et al.58 Three-step steganalysis methodEnhances image clarity and leverages deep-learning techniques 
+for effective classificationThe efficiency and scalability of the method might be 
+limited by the optimization algorithm used
+Ntivuguruzwa 
+et al.59 New CNN architectureAmplifies image noise for better detection and stabilizes training 
+with advanced convolutionsMay require extensive tuning to achieve optimal 
+performance in varied contexts
+Vijjapu et al.60 Comprehensive steganalysis 
+techniqueEffectively detects concealed information in images using a 
+robust data extraction and classification mechanismPerformance may vary significantly across different 
+steganographic techniques.
+Liu et al.61 Image steganalysis with attention 
+and transfer learningCombines attention mechanisms with transfer learning for 
+improved feature extractionHigh sensitivity to embedding rates and hyperparameter 
+settings
+Butora et al.2 Deep learning detector for JPEG 
+image steganographyExploits the impact of JPEG compression on image structure for 
+accurate steganography detectionThe approach may not adapt well to non-JPEG image 
+formats or diverse image sizes without adjustments
+Sun et al.62DRL-based steganalysis modelIntegrates dilated convolution and mutual learning-based 
+optimization for uneven datasetsInitial weight training optimization might be complex and 
+resource-intensive
+Al-Obaidi et 
+al.63Advanced RL image steganalysis 
+approachEmploys RL and GANs for online data augmentation, enhancing 
+the classification of imbalanced datasetsRequires careful balancing of GAN challenges and is 
+computationally demanding
+Wang et al.12 RL-based method for linguistic 
+steganalysisOptimizes feature extraction and training on transformed data 
+for linguistic contextsMay not perform consistently across varied data 
+distributions without extensive pre-training and fine-tuning
+Table 1 . Comparative analysis of deep learning methods for image steganalysis, detailing contributions and 
+limitations across diverse applications. 
+Scientific Reports  |         (2025) 15:7340 5 | https://doi.org/10.1038/s41598-025-92082-wwww.nature.com/scientificreports/
+--- Page 6 ---
+Decision Processes (MDPs), depicted in Fig.  1. An MDP is characterized by the tuple (S, A, P, ρ0,r), 
+where S represents the set of all potential states, and A represents the set of possible actions. The function 
+P :S×A×S→R computes the likelihood of transitioning from one state to another given the actions 
+executed. The function ρ0:S→R defines the probability distribution over the initial state s0, and the 
+function r:S×A→R delineates the reward function, which assigns feedback to each pair of state and 
+action.
+In the context of RL, at every time step t, an agent perceives its existing state st  and selects an action at 
+according to a policy Rt=∑∞
+t=0γtr(st,at). This action prompts the environment to deliver a reward 
+r(st,at) and transition to a subsequent state st+1. The entire sequence accumulates a discounted return from 
+time step t, expressed as Rt=∑∞
+t=0γtr(st,at), where γ represents the discount factor that appraises the 
+significance of future rewards. The computation of Rt facilitates the determination of the state value function 
+Vπ(st) at the state st, the action value function Qπ(st,at) at the state-action combination ( st,at), and the 
+advantage function Aπ(st,at) as follows:
+ Vπ(st)=Eat,st+1,...∼π[∑
+∞
+k=tγk−tr(sk,ak)]
+ (1)
+ Qπ(st,at)=Est+1,at+1,...∼π[∑
+∞
+k=tγk−tr(sk,ak)]
+ (2)
+ Aπ(st,at)=Qπ(st,at)−Vπ(st) (3)
+The objective is to develop a policy, π, that optimizes the aggregate discounted reward from the starting state, as 
+explained below64:
+ η(π)=Es0,a0,...[R0]=Es0,a0,...[∑
+∞
+t=0γtr(st,at)]
+ (4)
+TRPO
+To enhance the performance metric in Eq. ( 4), the TRPO approach refines policies using data from the current 
+policy by optimizing an alternative objective while controlling the Kullback-Leibler (KL) divergence to keep 
+policy updates stable65:
+Fig. 1 . Reinforcement learning framework depicting the interaction between an agent and its environment 
+through states, actions, and rewards. 
+Scientific Reports  |         (2025) 15:7340 6 | https://doi.org/10.1038/s41598-025-92082-wwww.nature.com/scientificreports/
+--- Page 7 ---
+ max
+πEs∼ρπθold,a∈ππold[
+πθ(a|s)
+πθold(a|s)Aπold(s, a )]
+ (5)
+Subject to
+ Es∼ρπold[DKL (πold(.|s)||π(.|s ))]≤δ (6)
+Where πold  represents the existing policy, and δ signifies the allowed deviation limit. The symbol 
+DKL (πold(.|s) ||π(.|s )) quantifies the KL divergence, assessing the extent of variation between the new policy 
+π and the established policy πold at a given state s. The expression ρπold(s)=∑∞
+t=0γtP(st=s|s0,πold) 
+illustrates the state distribution discounted over time, initiating from the starting state under the influence of 
+the policy πold. Optimizing the modified objective without controlling the KL divergence might result in 
+substantial and erratic alterations in the policy
+ PPO
+To mitigate excessive fluctuations in the policy, PPO employs a modified target for optimization. This 
+revised surrogate objective, referred to as the clipped surrogate objective in PPO, is established as follows66:
+ LCLIP
+PPO =Es∼ρπold,a∼πold[min(π(a|s)
+πold(a|s)Aπold(s, a ), clip (π(a|s)
+πold(a|s),1−∈ ,1+∈)Aπold(s, a ) )] (7)
+Where ε, a minor positive value, is chosen to maintain policy stability while pursuing new actions. The advantage 
+function Aπold(s, a ) evaluates how a specific action a in state s performs relative to the average of all possible 
+actions in that state under the existing policy πold . Essentially, this function determines whether an action 
+exceeds or fails to meet expectations under the current policy. Through this method, clipping moderates overly 
+drastic modifications to the policy during training, fostering a more gradual and consistent progression. This 
+approach is detailed as follows66:
+ clip(x, a, b )= max(a, min (b, x )) (8)
+Here, x represents the value to be modified, where a is the lower boundary, and b is the upper boundary 
+within which x is constrained. The clipped surrogate objective, detailed in Eq. ( 7), aims to curb substantial 
+updates to the policy by imposing penalties on changes that considerably shift the ratio π(a|s)
+πold(a|s) from 1. 
+However, a significant limitation of PPO is its heavy reliance on on-policy data, which makes data gathering 
+challenging because it uses very little off-policy data, necessitating frequent interactions between the agent and 
+the environment.
+DE
+DE is celebrated for its effectiveness in solving many optimization challenges and is known for its robust group-
+based strategy. The DE algorithm unfolds in three critical stages: mutation, crossover, and selection67. It begins 
+with a randomly generated set of candidate solutions, laying the foundation for the evolutionary cycle. The 
+mutation stage is essential as it introduces diversity and new possibilities into the pool of solutions68,69. In this 
+stage, DE alters existing solutions by blending attributes from various group members according to precise 
+mathematical formulas. It typically involves enhancing a base solution with the weighted difference between two 
+other solutions, creating a new variant70,71. Such mutations are vital for maintaining diversity within the pool 
+and discovering new solutions, ensuring DE avoids settling at suboptimal levels. The effectiveness of DE largely 
+depends on the ability of the mutation stage to generate a diverse range of high-quality solutions, directing the 
+algorithm towards the best possible solution72.
+In DE, the mutation stage plays a crucial role in creating a new vector, as outlined below:
+ −→vi,g=−→xr1,g+F(−→xr2,g−−→xr3,g) (9)
+In this context, −→xr1,g, −→xr2,g, and −→xr3   are three different solutions randomly selected from the current pool, 
+with F serving as a scaling factor that moderates the influence of the difference between two solutions on the 
+third. Following this, the crossover phase incorporates elements from this mutated vector with those of the 
+original target vector, typically through a Binomial crossover process73:
+ ui,j,g={vi,j,gif rand (0,1)≤CR or j =jrand
+xi,j,g otherwise (10)
+where CR indicates the crossover rate, and jrand  is a randomly selected integer from the set {1,2, ., D }, 
+where D represents the dimensionality of the solution. The selection phase then evaluates both the target vector 
+and the trial vector generated during the crossover, choosing the one that represents an improvement, thus 
+facilitating the evolution of more effective solutions74.
+Scientific Reports  |         (2025) 15:7340 7 | https://doi.org/10.1038/s41598-025-92082-wwww.nature.com/scientificreports/
+--- Page 8 ---
+The proposed model
+Figure  2 illustrates our innovative approach to image steganalysis, which is divided into two principal components: 
+the classifier and the Q-network. The classifier utilizes multiple CNNs to analyze images. These CNNs can 
+detect diverse and intricate features across various layers within the structure of an image. Each CNN path 
+isolates distinct elements, assembling critical feature vectors for detecting potential steganographic alterations. 
+These vectors from each CNN path are amalgamated into a comprehensive feature array and then processed 
+by a dense layer. This layer excels at synthesizing these features to augment overall image comprehension, thus 
+enhancing classification precision by integrating subtle signals from multiple angles into a detailed assessment. 
+The culmination of this process occurs in the Fully Connected (FC) layers, which classify each image based on 
+the synthesized features.
+Furthermore, alongside training the classifier with labeled samples, the Q-network judiciously identifies 
+the most crucial unlabeled data to augment training. This selection is directed by a reinforcement learning 
+model that assesses the potential informational value of each sample, focusing on data that could markedly 
+boost model performance. This selective method speeds up the learning process and heightens the accuracy of 
+the classifier by focusing on the most enlightening examples. The Q-network continuously revises and hones 
+its selection criteria, adapting to the evolving efficacy of the classifier. The adaptability of the Q-network results 
+from a dynamic relationship between the performance of the model and its strategy for selecting data. For 
+example, when classifier accuracy is still developing in the early training phases, the Q-network focuses on 
+samples that show high entropy loss, reflecting the uncertainty of the model about their classification. As the 
+classifier becomes more accurate and confident in specific areas of the feature space, the Q-network progressively 
+targets more complex and less explored samples. This dynamic adjustment benefits from intermediate rewards, 
+which offer immediate feedback about the effects of labeling decisions. An example of this adaptability can 
+be observed when the model encounters imbalanced datasets; it dynamically adjusts its selection strategy to 
+emphasize underrepresented classes, ensuring balanced learning. By continually aligning data selection with the 
+evolving classifier, the active learning framework ensures efficient utilization of labeling resources and maintains 
+robust learning performance.
+Additionally, we employed DE for hyperparameter optimization. We selected DE because it enables us to 
+explore the hyperparameter space effectively to identify the most advantageous settings for improving model 
+performance. DE utilizes a population-based approach, enhancing solutions iteratively according to a fitness 
+function, which is the accuracy of the model on validation data. By implementing the DE algorithm, we aim to 
+refine our data selection process and model architecture to maximize performance, ensuring the model is precise 
+and robust across different steganographic techniques.
+Classification
+In this study, we explore a collection of image data denoted as X={xi}N
+i=1 , where xi denotes the i-th 
+image, and N encapsulates the entire count of training images. Each image corresponds to a label set c={ci}
+, with each ci assigned to one of C distinct classes. The subset of labeled images in our dataset is depicted 
+asXL={(xLi,yLi)}NL
+i=1, where xLi refers to the i-th labeled image, yLi identifies the class label associated 
+with it, and NL is the count of these labeled images. Conversely, the collection of unlabeled images is defined as 
+XU={xUi}NU
+i=1, where xUi designates the i-th unlabeled image, and NU represents the total number of such 
+images. The following presents the settings made for the DRL model:
+• State: Each decision-making step involves the agent assessing the current state, which must provide compre -
+hensive and pertinent information. The state is defined by a vector incorporating features from the CNNs, fi 
+, along with prediction scores f(xi) for labeled samples. The collection of these states is noted as S={
+st
+i}
+, where st
+i=(ft
+i,f(xt
+i)), and tindicates the specific time.
+Fig. 2 . Schematic representation of the proposed image steganalysis system featuring a dual-component 
+architecture with a classifier and a Q-network. The classifier uses multiple CNN pathways to extract unique 
+feature vectors from image layers, which are integrated and classified through the FC layers. Complementing 
+this, the Q-network employs off-policy PPO to select informative unlabeled samples. Additional enhancements 
+include the DE algorithm for hyperparameter tuning. 
+Scientific Reports  |         (2025) 15:7340 8 | https://doi.org/10.1038/s41598-025-92082-wwww.nature.com/scientificreports/
+--- Page 9 ---
+• Action: The actions specify if a sample requires human labeling. This decision space is denoted as A={0,1}
+. If at
+i=1, it triggers the labeling of xt
+i . Following this action, a human annotates the sample, which is 
+subsequently added to the labeled dataset. The active learning session ends when no more samples or the 
+annotation budget is depleted.
+• Reward: The reward function plays a crucial role in assessing the impact of actions taken by the agent. Our 
+approach provides immediate feedback, unlike traditional methods that delay rewards until the end of a 
+sequence. This immediate reinforcement helps link individual decisions to long-term consequences more 
+effectively. We employ intermediate rewards, structuring the reward function into two distinct parts:
+ 1.  For actions leading to annotation ( at
+i=1): The reward function assigns a penalty of -0.2, R(
+st−1
+i,at
+i)
+=−0.2
+. This slight penalty prevents the agent from annotating many samples, conserving resources.
+ 2.  For actions against annotation ( at
+i=0): Consider mc  as the feature vector center for class c, which is com -
+puted as follows:
+ mc=1
+nc∑
+i∈πcfi (11)
+Here, nc= |πc|, where πc  represents the set of indices for samples associated with class c. The class centers 
+are utilized to calculate the entropy loss function for the unlabeled samples:
+ L(xUi,c)=−∑
+C
+j=1e−(
+fUi−mcj)2
+∑C
+j=1e−(
+fUi−mcj)2loge−(
+fUi−mcj)2
+∑C
+j=1e−(
+fUi−mcj)2 (12)
+where fUi represents the feature vector of the i-th unlabeled image, which is extracted using CNN. Finally, the 
+reward function is then defined based on the condition at
+i=0 as follows:
+ R(
+st−1
+i,at
+i)
+={1,L (xUi,c)<α
+−1,L (xUi,c)>α (13)
+Here, L(xUi,c) represents the entropy loss for the unlabeled image xUi  , and α is a variable parameter that 
+adjusts dynamically based on the increasing proficiency of the trained model. If the entropy loss for an unlabeled 
+sample is below the threshold α, this signals that the model lacks confidence in its classification, prompting the 
+need for labeling the sample. In such cases, a reward of 1 is given, encouraging the labeling of these uncertain 
+samples. On the other hand, when the entropy loss exceeds α, it suggests that the model is confident about its 
+classification. Therefore, these samples are not labeled, and a negative reward of -1 is applied to save resources 
+and prevent the unnecessary labeling of samples that the model classifies confidently.
+Figure  3 visually demonstrates how the reward function affects the labeling process, as specified in Eq. ( 13). 
+The graph displays each sample from the dataset, positioned on the x-axis by their index and on the y-axis by 
+their entropy loss values. A dashed blue line represents the threshold α, dictating the labeling decision based on 
+the entropy loss. Samples that fall below this threshold, marked with yellow points, receive a positive reward 
+(+ 1) and are encouraged for labeling due to their higher uncertainty. In contrast, samples above the threshold, 
+shown with red points, receive a negative reward (−1). These samples are deemed confident enough not to 
+require labeling, allowing the model to conserve resources and allocate attention to more ambiguous cases.
+The reward strategy outlined in Eq. ( 13) marks an evolution from traditional uncertainty-based selection 
+methods. In this approach, unlike conventional methods where selection criteria are set in advance, the criteria 
+are dynamically learned. Initially, when the accuracy of the model is limited, α is maintained at a low level 
+to reflect the early unreliability of the features it extracts. As the training advances and the accuracy of the 
+model heightens, α incrementally rises, indicating an enhancement in the reliability of the feature extraction 
+process. This adaptive approach guarantees that as the accuracy of the model improves, it increasingly relies on 
+its enhanced discernment, selecting only those samples that are essential for its ongoing learning. This method 
+maximizes the efficiency of labeling resources, ensuring they are utilized optimally as the model develops.
+The model employs a sophisticated network of CNNs explicitly tailored for efficient and effective feature 
+extraction. Each CNN in this network includes five 2D convolutional layers. The size of the filters in these 
+layers gradually decreases from 128 in the first layer to 8 in the last, enabling detailed, incremental refinement 
+in feature detection across the range of input images. Each convolutional layer uses standardized 2 × 2 kernels, a 
+stride of 3, and padding of 4, balancing the detail of feature extraction with computational efficiency. To ensure 
+robust feature learning and introduce necessary non-linear characteristics, each convolutional layer is followed 
+by a ReLU (Rectified Linear Unit) activation function. We use the ReLU function because it adds non-linear 
+properties to the model, which helps with learning without changing the area each convolution layer observes. 
+This activation also helps prevent the vanishing gradient problem, ensuring that gradient signals can propagate 
+back through multiple layers, aiding in training deeper networks. After the convolution and ReLU activation in 
+each layer, a 2 × 2 max-pooling layer is applied. This pooling layer reduces the spatial dimensions of the feature 
+maps while retaining the most significant features, thereby enhancing the processing efficiency of the network 
+and reducing the risk of overfitting by abstracting higher-level features. The combined effect of these carefully 
+calibrated convolutional layers, ReLU activations, and max-pooling stages is a robust system that efficiently 
+processes vast arrays of image data, extracting meaningful features essential for the subsequent classification 
+Scientific Reports  |         (2025) 15:7340 9 | https://doi.org/10.1038/s41598-025-92082-wwww.nature.com/scientificreports/
+--- Page 10 ---
+tasks. This systematic arrangement of layers ensures that our CNN captures the intricate details necessary for 
+precise image analysis and operates with commendable speed and accuracy.
+The integrated outputs from all CNNs form vector F, illustrated in Fig.  2. We combine the feature vectors 
+from different CNN paths into a single compact representation using a method that involves concatenating these 
+vectors. Specifically, we flatten the feature maps from the final layers of each CNN and join them along the channel 
+dimension to create a unified vector. This approach retains the unique information each CNN path extracts at 
+various levels of detail. After concatenation, this vector undergoes batch normalization to ensure the features are 
+uniformly scaled, enhancing the learning efficiency of the model during training. Finally, this normalized feature 
+vector splits into two pathways: the Q-network and the classification channels. The Q-network, functioning as 
+the decision-making entity of the agent, includes two fully connected layers. The classification channel processes 
+the normalized FC layer output, f(xi), while the Q-network produces a two-dimensional vector indicating 
+potential actions: ai=0 or ai=1. The reinforcement learning agent then chooses the action associated with 
+the highest output value from the Q-network.
+To train the classifier, we utilize Focal Loss (FL)75, which is specifically designed to tackle the challenges 
+associated with imbalanced classification76,77. FL is favored because it enhances the traditional cross-entropy 
+loss formula by incorporating a focusing parameter. This parameter intensifies the training focus on challenging, 
+frequently misclassified examples78. Such a modification prevents the model from favoring the majority class, 
+thereby increasing the robustness of the classifier by improving its responsiveness to rarer categories79. The 
+ability of FL to emphasize difficult examples facilitates more equitable learning and improves performance 
+across imbalanced datasets80.
+The training of the Q-network commences by establishing a tuple (st
+i,at
+i,rt
+i,st+1
+i), which captures a specific 
+event from the experience of the reinforcement learning agent. This tuple signifies that following the action at
+i 
+of the agent in state st
+i, it earns a reward rt
+i and moves to the subsequent state st+1
+i. To effectively learn the data 
+selection policy in the Q-network, we employ the off-policy PPO method.
+Algorithm 1 outlines the pseudocode for our proposed model. The active learning cycle is initiated by first 
+training CNNs on approximately 10% of the labeled data, equipping the model with preliminary insights into the 
+characteristics of the dataset. Subsequently, the Deep Q-Learning (DQN) is configured with random weights, 
+and a limit is established on the permissible number of annotations within the budget. As the process progresses, 
+the pool of unlabeled data is randomized to promote unbiased selection. For each image in this shuffled dataset, 
+the CNNs generate feature vectors, and the outputs from the fully connected layers establish the current state. 
+The DQN then evaluates this state to determine if the image should be annotated. If the decision is to label, the 
+image is marked and incorporated into the labeled data repository, and a preset penalty reflecting the annotation 
+cost is applied to the reward function. If the choice is to refrain from labeling, the reward is computed based on 
+alternative specified metrics. Throughout this procedure, the classifier is intermittently updated with the newly 
+labeled data to enhance its precision. In parallel, the DQN modifies its policy to refine subsequent data selection, 
+influenced by the cumulative rewards and the increasingly thorough understanding of the dataset by the model. 
+This sequence persists until all unlabeled images are processed or the annotation budget is depleted, concluding 
+Fig. 3 . Reward-based annotation system illustrating entropy loss thresholds determining labeling necessity in 
+a steganalysis model. 
+Scientific Reports  |         (2025) 15:7340 10 | https://doi.org/10.1038/s41598-025-92082-wwww.nature.com/scientificreports/
+--- Page 11 ---
+the learning phase. This methodology enables the model to adjust to new information dynamically, improving 
+its predictive accuracy and efficiently utilizing labeling resources.
+Algorithm 1 . Pseudo-code of the active learning algorithm.
+Off-policy PPO
+In this research, we present an enhanced version of PPO, termed off-policy PPO, to train the policy in the 
+Q-network, which improves data utilization by incorporating insights from previous experiences and diverse 
+policy decisions. Diverging from the traditional on-policy PPO that primarily depends on immediate 
+environmental data and requires fresh data for effective performance, off-policy PPO leverages a broader and 
+more heterogeneous dataset. This dataset encompasses both prior interactions and a spectrum of tactical choices. 
+Consider, for instance, a robot maneuvering through a complex labyrinth. Whereas conventional on-policy PPO 
+relies solely on real-time data to refine its tactics, off-policy PPO benefits from earlier navigation efforts and 
+evaluates various strategies in differing scenarios. This method accelerates the learning process by diminishing 
+the necessity for the robot to exhaustively investigate each route, thereby boosting efficacy through an expanded 
+compilation of past experiences.
+Off-policy PPO tackles the optimization challenge by improving a surrogate objective function using off-
+policy data, similar to the approach applied in off-policy TRPO:
+ max
+πEs∼ρµ,a∈µ[
+π(a|s)
+µ(a|s)Aπold(s, a )]
+ (14)
+Subject to:
+ −
+Dρµ,sqrt
+KL (µ,π old)−
+Dρµ,sqrt
+KL (πold,π)+−
+Dρµ
+KL(πold,π)≤δ (15)
+Where.
+ ρµ(s)=∑
+∞
+t=0γtP(st=s|s0,µ) (16)
+ −
+Dρµ
+KL(πold,π)=Es∼ρµ[DKL(πold(.|s) ||π(.|s))] (17)
+ −
+Dρµ,sqrt
+KL (µ,π old)=Es∼ρµ[√
+DKL(µ(.|s) ||πold(.|s))]
+ (18)
+Scientific Reports  |         (2025) 15:7340 11 | https://doi.org/10.1038/s41598-025-92082-wwww.nature.com/scientificreports/
+--- Page 12 ---
+ −
+Dρµ,sqrt
+KL (πold,π)=Es∼ρµ[√
+DKL(πold(.|s) ||π(.|s))]
+ (19)
+Here, µ shows the behavior policy. Absent the restriction of Eq. ( 15), optimizing the surrogate function with 
+off-policy data (as described in Eq. ( 14)) may result in substantial policy modifications. To address this issue, the 
+PPO clipping technique is applied, modifying the surrogate objective as needed:
+ Lµ(π)=Es∼ρµ,a∈µ[
+π(a|s)
+µ(a|s)Aπold(s, a)]
+ (20)
+Using Lµ(π) from Eq. ( 20), we define the clipped surrogate objective specifically for off-policy data as follows:
+ −
+Lµ(π)=Es∼ρµ,a∈µ[min(π(a|s)
+µ(a|s)Aπold(s, a ), clip (π(a|s)
+µ(a|s),1−∈ ,1+∈)Aπold(s, a ) )] (21)
+The ratio π(a|s)
+µ(a|s)  often falls outside the interval 1−ϵ and 1+ ϵ, which typically results in no significant 
+changes to the policy π(a|s)  during optimization of the clipped surrogate objective. To address this lack of 
+change, the bounds of the clipped objective, (( 1−ϵ),(1 + ϵ)), are adjusted in Eq. ( 21) by introducing a 
+correction factor πθi(a|s)
+µ(a|s) :
+ LCLIP
+Off−P olicy P P O (π)=Es∼ρ µ,a∈µ[
+min[
+π(a|s)
+µ(a|s)Aπold(s, a), clip
+(
+π(a|s)
+µ(a|s),πold(a|s)
+µ(a|s)(1−∈ ),πold(a|s)
+µ(a|s)(1+∈))
+Aπold(s, a)]] (22)
+Figure  4 outlines the step-by-step refinement of the Q-network model using off-policy PPO. This optimization 
+sequence consists of seven steps, described as follows:
+• The initial stage sets up a framework for optimization where the Q-network uses past data and earlier policies 
+to improve its predictions, aiming to enhance the efficiency of the model, as detailed in Eq. ( 14).
+• The second stage introduces a clipped surrogate objective to ensure the stability of policy modifications by 
+restricting allowable variations. This step guarantees that changes to the model are controlled and that the 
+model remains stable, as specified in Eq. ( 20).
+• The third stage enforces a clipping mechanism to keep updates within a safe range, ensuring that policy 
+changes stay between the limits of 1 − ε and 1 + ε, as shown in Eq. ( 21). This strategy is essential to prevent 
+excessive shifts that could destabilize the model.
+• The fourth stage adapts the clipped surrogate objective for off-policy data, enabling the Q-network to incor -
+porate historical data into its learning process while avoiding overfitting, as applied in Eq. ( 21).
+• The fifth stage assesses whether the policy ratio between the new and old policies lies within the acceptable 
+range of 1 − ε to 1 + ε. If the ratio is outside this range, it could indicate overly aggressive updates.
+• The sixth phase introduces a corrective factor to keep policy adjustments within acceptable boundaries should 
+they surpass designated limits, as detailed in Eq. ( 22).
+• Finally, in the seventh step, the policy in the Q-network is updated based on the clipped objective. This pro -
+cess is repeated until the model achieves a stable, converged state.
+Hyperparameter optimization
+Tuning hyperparameters is essential in deep learning, as it markedly enhances the optimization of models81. 
+These parameters, set before training begins, are independent of the training data and profoundly impact the 
+performance of the model82,83. They determine critical aspects such as the learning capacity of the model, 
+speed of convergence, and the degree of regularization needed to prevent overfitting84. Fine-tuning these 
+hyperparameters allows the model to be precisely tailored to the task, achieving a perfect balance between 
+underfitting and overfitting while navigating the complexities of algorithmic training85.
+Random key
+Our study uses the Random Key method86 to optimize hyperparameters due to its robustness in simultaneously 
+handling discrete and continuous variables. This method simplifies the tuning process, allowing for a 
+straightforward, global optimization that can effectively navigate complex hyperparameter spaces without 
+getting trapped in local minima87,88.
+This method, as illustrated in Fig.  5, creates a population ( P op ) composed of T numeric sequences 
+(P op1, P op2,?, P opT), each containing D elements. Each sequence in P op  represents a potential 
+hyperparameter configuration encoded using a technique known as the random key. To optimize C 
+hyperparameters, each one (from H1 to HC) is allocated a specific number of positions within the sequence, 
+denoted by DH for each hyperparameter. A single element ( DH = 1) suffices for continuous hyperparameters, 
+with the total number of elements D being the aggregate of all DH values. The sequences ( P opi) are 
+segmented into C parts, each holding DH elements, which indicate the value or selection of a hyperparameter. 
+For categorical hyperparameters, a segment with DH elements correspons to a mapping array ( MapH) that 
+Scientific Reports  |         (2025) 15:7340 12 | https://doi.org/10.1038/s41598-025-92082-wwww.nature.com/scientificreports/
+--- Page 13 ---
+enumerates the possible options for that hyperparameter. The position of the highest-ranking element within a 
+DH segment determines the selection from MapH. This setup enables the application of evolutionary strategies 
+such as mutation, crossover, and selection on the P opi sequences. The results of these evolutionary processes 
+are decoded into various combinations of categorical and continuous hyperparameter values, clearly depicted 
+in a diagram for better comprehension. This method offers a systematic and effective way to explore a broad 
+spectrum of potential configurations, enhancing the hyperparameter optimization process.
+Fig. 4 . Sequential optimization of the Q-network via off-policy PPO, detailing a controlled, iterative update 
+strategy. 
+Scientific Reports  |         (2025) 15:7340 13 | https://doi.org/10.1038/s41598-025-92082-wwww.nature.com/scientificreports/
+--- Page 14 ---
+Table  2 lists the hyperparameters we aimed to optimize in our study. For each hyperparameter, we defined 
+a range of possible values that are commonly used in recent deep-learning research, specifically focusing on 
+image steganalysis. These predefined ranges are crucial because they define the limits within which the DE 
+algorithm will search during optimization. By setting these boundaries, we ensure that the DE algorithm explores 
+hyperparameter values that are not only relevant to image steganalysis but also align with current deep learning 
+practices. This alignment underscores the relevance of our study to the field of deep learning. This structured Hyperparameter Range Type Best
+γ [0–1] Continuous 0.08
+Learning rate [0–1] Continuous 0.06
+Activation function [ReLU, Tanh, Sigmoid] Categorical ReLU
+Dropout rate [0–1] Continuous 0.45
+Number of CNNs [1–16] Integer 3
+Epoch [1-512] Integer 324
+Batch size [1-512] Integer 68
+α [0–1] Continuous 0.2
+Table 2 . Hyperparameter optimization ranges, their types, and their best values for enhancing the 
+performance of the model in image steganalysis. 
+Fig. 5 . The Random Key method in hyperparameter optimization, mapping random keys to hyperparameter 
+levels through ranked selections. 
+Scientific Reports  |         (2025) 15:7340 14 | https://doi.org/10.1038/s41598-025-92082-wwww.nature.com/scientificreports/
+--- Page 15 ---
+approach to setting hyperparameter limits enhances the efficiency of the optimization process, improving the 
+chances of achieving optimal performance for our model within this specific research context.
+Stages of the DE algorithm in hyperparameter optimization
+In this article, we have employed the DE algorithm to optimize the Random Key method. DE excels in managing 
+complex, multidimensional search spaces, a critical attribute for hyperparameter optimization where the 
+landscape is often nonlinear and intricate. Its gradient-free nature simplifies implementation and enhances 
+adaptability to problems with non-differentiable objective functions. The ability of DE to process continuous and 
+discrete variables is particularly beneficial for the Random Key method, which involves translating continuous 
+solutions into discrete hyperparameter settings. Moreover, DE demonstrates excellent scalability, consistently 
+performing well as the dimensionality and complexity of the problem increase, an essential feature for fine-tuning 
+complex models like those in deep learning. The algorithm also supports detailed adjustments of operational 
+parameters, such as mutation factors and crossover rates, allowing customization of the optimization process to 
+meet specific application needs. Through the application of DE, we aim to significantly improve the efficiency 
+and effectiveness of our hyperparameter optimization, thereby enhancing model performance and robustness 
+in real-world scenarios.
+The key stages of the DE algorithm are outlined below:
+• Initialization: We began by generating a population of 100 D-dimensional vectors, labeled as p1,p2,... , p 100 
+, each randomly selected from a uniform distribution within the range [0,1]. These vectors constitute a pop -
+ulation P . Each vector was subsequently mapped to a specific set of hyperparameter values, as detailed in Ta -
+ble 2, resulting in 100 distinct hyperparameter configurations. For each configuration, we trained a model and 
+assessed its performance by comparing the predicted outcomes with actual data. In this setup, each member 
+of the population corresponds to a D-dimensional vector and its associated set of hyperparameters.
+• Mutation: During the mutation step, we select two different members from the population, identified by their 
+indices r1 and r2, and retrieve their corresponding vectors pr1 and pr2  . The mutation operation is then 
+performed on these vectors as per the following equation:
+ mu=µ.(pr1−pr2) (23)
+where mu represents the resultant mutant vector, and µ∈ [0,1]  is also a coefficient that dictates the intensity 
+of the mutation. This phase injects variability into the population, enabling the exploration of the hyperparameter 
+space and the identification of potentially more effective configurations.
+• Crossover: The crossover phase aims to enhance the diversity of hyperparameter combinations within the 
+population by integrating the mutant vector, mu, with other distinct vectors. This process starts with creat -
+ing an H-dimensional vector, RN , filled with random numbers uniformly distributed between [0, 1]. The 
+crossover rate is represented by the coefficient α, set within the range [0,1] and was established at 0.5 for this 
+procedure. Following this, another D-dimensional vector, CR, is formed. This vector consists of binary values 
+(True/False or 1/0), determined as follows:
+ CR i={1RN i<α
+0RN i≥αi=1,2,... ,D  (24)
+Additionally, two more vectors, pr3 and pr4 , are chosen from the population. The crossover operation then 
+produces a new vector, named Challenger, according to the following rule:
+ C?allengeri={pr3,iCR i=0
+pr3,i−mu iCR i=1i=1,2,... ,D  (25)
+In this formula, C?allenger  refers to the newly created vector, with iii representing the i-th element of pr3, pr4
+, mu, and Challenger.
+• Selection: The selection phase determines whether the newly created Challenger should replace pr3  in the 
+population. This decision is made by converting the numerical vectors of both Challenger and pr3into hyper -
+parameter sets using the random key method. Models are constructed using these sets of hyperparameters, 
+and the Pearson correlation coefficient, γ, is calculated to assess the alignment between model predictions 
+and actual data. This coefficient gauges the accuracy of the model, with higher values indicating better predic -
+tive accuracy. Thus, the correlation coefficient serves as a crucial metric to evaluate the performance of each 
+hyperparameter set, assisting in the decision to either retain the incumbent or incorporate the C?allenger  
+into the population.
+Empirical evaluation
+Datasets
+The proposed approach leverages two well-known datasets: the BOSSbase 1.0189 and BOWS-290. These datasets 
+are crucial for validating the effectiveness of steganalysis techniques, as they provide a diverse range of challenges 
+regarding image content and complexity, which are representative of real-world scenarios. The BOSSbase dataset, 
+crafted initially for steganalysis research, includes various natural images commonly used to test the resilience 
+of steganographic embedding against detection. Meanwhile, the BOWS-2 dataset, designed for watermarking 
+Scientific Reports  |         (2025) 15:7340 15 | https://doi.org/10.1038/s41598-025-92082-wwww.nature.com/scientificreports/
+--- Page 16 ---
+challenges, includes images typically used to assess the robustness of watermarks against various types of digital 
+manipulation and attacks.
+Each dataset consists of 10,000 8-bit grayscale images, all uniformly sized at 512 × 512 pixels. It is crucial 
+for steganalysis to specify the payload sizes used in the datasets. The BOSSbase 1.01 and BOWS-2 datasets 
+include images with steganographic payloads ranging from 0.1 Bits Per Pixel (BPP) to 0.5 bpp. This range in 
+payload sizes allows us to evaluate the sensitivity and accuracy of our steganalysis models under various data 
+embedding intensities. The payloads are embedded in images using the S-UNIW ARD (Spatial-UNIversal 
+W Avelet Relative Distortion) technique91. Choosing S-UNIW ARD for embedding payloads in the BOSSbase 
+1.01 and BOWS-2 datasets is deliberate and strategic because of its strong security profile, which presents a 
+significant challenge for steganalysis techniques. Although S-UNIW ARD operates in the spatial domain, it uses 
+wavelet coefficients to assess the impact of embedding changes, making it highly adaptive to the image content. 
+This adaptability is essential as it minimizes the detectability of the embedded messages by closely matching the 
+statistical properties of the cover image. The method is sophisticated because it maintains the initial statistical 
+properties of images even as it makes minor changes. This approach creates an ideal scenario for testing how 
+robust and effective steganalysis algorithms are. Using S-UNIW ARD, our study ensures that the steganalysis 
+models face advanced steganographic techniques representing real-world challenges, pushing the models to 
+develop greater sensitivity and accuracy. This setup not only tests the detection capabilities of the models but 
+also helps improve the algorithms to handle sophisticated steganographic methods that continue to evolve with 
+advances in steganalysis technology.
+We categorized the images from each dataset into two classes based on their usage in the training and testing 
+phases. In Class 1, 60% of the images, amounting to 6,000 images, are allocated for training purposes, while the 
+remaining 40%, or 4,000 images, are set aside for testing. In Class 2, a slightly different distribution is used, with 
+70% of the images (7,000 images) used for training and the remaining 30% (3,000 images) used for testing.
+Metrics
+In this study, we utilize a comprehensive set of metrics, including acuracy, F-measure, G-means, and AUC, to assess 
+the effectiveness of our model. Accuracy is an essential yet crucial metric that reflects the overall correctness of 
+the model by indicating the proportion of correct predictions out of the total predictions made92. The F-measure, 
+or F1 Score, while helpful, primarily enhances evaluation in imbalanced datasets by combining precision and 
+recall into a single measure. It balances the trade-off between the precision of the model and its recall, making it 
+better suited than accuracy alone in imbalanced scenarios. However, it does not fully neutralize the bias towards 
+the majority class. G-means is particularly significant in our steganalysis tasks for its unique handling of class 
+imbalance. By calculating the geometric mean of class-specific recall, G-means ensures an equitable assessment 
+of performance across both majority and minority classes in the model. This is crucial in steganalysis, where 
+detecting less frequent patterns is as important as recognizing more common ones. Unlike F-measure and AUC, 
+which may disproportionately reflect the performance of the majority class, G-means provides a more balanced 
+view, making it ideal for datasets with uneven classes93. The AUC metric, which measures the area under the 
+Receiver Operating Characteristics (ROC) curve, provides a comprehensive measure of the ability of the model 
+to discriminate between classes across all possible thresholds. These metrics offer a nuanced perspective on 
+the performance of the model, ensuring a robust evaluation that considers general effectiveness and specific 
+capabilities across varied data scenarios94.
+Mathematically, the accuracy, F-measure, G-means metrics are defined as follows80:
+ Accuracy =T rue P ositives (TP)+T rue Negatives (TN)
+T otal observations (26)
+ F−Measure (F1Score)=2 ×P recision +Recall
+P recision +Recall (27)
+ G−means =√
+Recall ×Specificity  (28)
+where
+ P recision =TP
+TP+F alse P ositives (FP) (29)
+ Recall =TP
+TP+F alse Negatives (FN) (30)
+ Specificity =TN
+TN+FP (31)
+Results
+The study was conducted on a 64-bit Windows operating system equipped with an Intel Core i7 processor and 32 
+Gigabyte (GB) of Random-Access Memory (RAM), providing the necessary computational power and memory 
+to manage the intensive data processing required for image steganalysis. We utilized Python 3.8, benefiting 
+from its extensive library support for machine learning and image processing tasks. Our implementations used 
+several key libraries, including PyTorch for constructing and training deep learning models and Scikit-learn 
+for traditional machine learning tasks and metric evaluations. TensorFlow served as the backend framework 
+for developing and testing our deep CNNs. This setup facilitated the creation of complex model architectures. 
+Scientific Reports  |         (2025) 15:7340 16 | https://doi.org/10.1038/s41598-025-92082-wwww.nature.com/scientificreports/
+--- Page 17 ---
+It enabled efficient training with Graphics Processing Unit (GPU) acceleration, courtesy of Compute Unified 
+Device Architecture (CUDA) 10.2 and the CUDA Deep Neural Network (cuDNN) library, substantially reducing 
+the time required for training and testing the models on large datasets. The reinforcement learning components 
+were implemented using the stable-baselines library, a high-level Application Programming Interface (API) that 
+supports various advanced reinforcement learning algorithms, including the off-policy DRL methods used in 
+our study. This integration allowed for seamless experimentation with different data selection strategies. We 
+employed the Distributed Evolutionary Algorithms in Python (DEAP) library for hyperparameter optimization, 
+which offers a flexible environment for implementing evolutionary algorithms with a wide range of customization 
+options. This flexibility enabled precise tuning of the DE parameters to optimize the performance of CNNs, 
+enhancing the effectiveness of our steganalysis approach.
+During the evaluative stage, the proposed model was subjected to a stringent comparison against eight 
+separate deep learning models: CVTStego-Net56, GTSCT-Net57, HSVGG58, MSP-CNN59, Y edroudj60, LEA61, 
+MLR62, and RL-GAN63. We also conducted ablated experiments to assess the impact of the Active Learning 
+(AL), off-policy PPO, and Hyperparameter Optimization (HO) elements in our proposed model. The results of 
+these experiments for BossBase 1.01 and BOWS-2 datasets are summarized in Tables  3 and 4.
+CVTStego-Net establishes initial accuracy benchmarks but is quickly outperformed by GTSCT-Net. For 
+the BossBase 1.01 dataset, GTSCT-Net increases accuracy by 2.121% and F-measure by 1.431%. The BOWS-
+2 dataset shows accuracy improvements of 1.627% and a 1.177% increase in F-measure over CVTStego-Net, 
+highlighting its effectiveness in medical image contexts through its specialized neural network architecture. 
+Next, the HSVGG model further improves performance metrics, increasing accuracy by 1.764% over GTSCT-
+Net on BossBase 1.01 and 1.545% on BOWS-2. This model utilizes sophisticated convolutional techniques and 
+optimization algorithms to preserve image quality during steganalysis, achieving a notable increase of 0.647% 
+in AUC for BossBase 1.01 and 0.020% for BOWS-2. Following this, MSP-CNN introduces deeper layers and 
+advanced pooling strategies, which enhance the F-measure on BossBase 1.01 by 3.577% compared to HSVGG, 
+and increase G-means by 2.814%. BOWS-2 also raises the F-measure by 1.736% and G-means by 0.745%, 
+effectively aggregating features for precise classification. Models Y edroudj and LEA build on these advancements Model Accuracy F-measure G-means AUC
+CVTStego-Net [56] 68.687 ± 0.750 74.077 ± 0.702 73.177 ± 0.921 0.560 ± 0.009
+GTSCT-Net [57] 70.314 ± 0.407 75.254 ± 0.372 74.352 ± 0.772 0.583 ± 0.003
+HSVGG [58] 71.859 ± 0.716 76.942 ± 0.466 78.025 ± 0.140 0.603 ± 0.001
+MSP-CNN [59] 72.929 ± 0.239 78.678 ± 0.998 77.770 ± 0.377 0.618 ± 0.002
+Y edroudj [60] 74.498 ± 0.867 80.052 ± 0.261 81.146 ± 0.389 0.646 ± 0.004
+LEA [61] 76.334 ± 0.686 81.668 ± 0.983 80.751 ± 0.396 0.667 ± 0.005
+MLR [62] 77.509 ± 0.805 83.281 ± 0.534 85.380 ± 0.748 0.700 ± 0.002
+RL-GAN [63] 79.601 ± 0.508 85.156 ± 0.467 84.242 ± 0.604 0.718 ± 0.009
+Proposed w/o AL 78.845 ± 0.986 84.909 ± 0.016 86.009 ± 0.435 0.718 ± 0.007
+Proposed w/o PPO 80.144 ± 0.960 86.667 ± 0.622 85.760 ± 0.518 0.742 ± 0.009
+Proposed w/o HO 81.205 ± 0.837 88.014 ± 0.401 87.117 ± 0.995 0.778 ± 0.001
+Proposed 86.758 ± 0.948 91.834 ± 0.926 90.933 ± 0.080 0.823 ± 0.002
+Table 4 . Performance metrics comparison among deep learning, ablation, and proposed models for image 
+steganalysis on the BOWS-2 dataset. Model Accuracy F-measure G-means AUC
+CVTStego-Net [56] 73.697 ± 0.216 78.225 ± 0.909 77.330 ± 0.252 0.542 ± 0.005
+GTSCT-Net [57] 75.818 ± 0.295 79.656 ± 0.839 80.765 ± 0.790 0.594 ± 0.004
+HSVGG [58] 77.582 ± 0.707 81.424 ± 0.416 79.526 ± 0.135 0.625 ± 0.002
+MSP-CNN [59] 78.737 ± 0.205 83.233 ± 0.753 82.340 ± 0.044 0.662 ± 0.002
+Y edroudj [60] 80.634 ± 0.257 84.572 ± 0.702 84.676 ± 0.416 0.695 ± 0.005
+LEA [61] 81.956 ± 0.076 86.062 ± 0.090 85.173 ± 0.132 0.731 ± 0.006
+MLR [62] 83.906 ± 0.723 87.948 ± 0.790 87.065 ± 0.417 0.751 ± 0.008
+RL-GAN [63] 85.595 ± 0.520 89.900 ± 0.885 89.006 ± 0.112 0.778 ± 0.004
+Proposed w/o AL 87.150 ± 0.290 88.000 ± 0.133 87.100 ± 0.928 0.810 ± 0.005
+Proposed w/o PPO 89.114 ± 0.977 89.794 ± 0.253 86.892 ± 0.187 0.845 ± 0.004
+Proposed w/o HO 90.702 ± 0.404 91.458 ± 0.619 90.573 ± 0.769 0.862 ± 0.002
+Proposed 92.030 ± 0.217 93.152 ± 0.663 92.248 ± 0.417 0.897 ± 0.004
+Table 3 . Performance metrics comparison among deep learning, ablation, and proposed models for image 
+steganalysis on the bossbase 1.01 dataset. 
+Scientific Reports  |         (2025) 15:7340 17 | https://doi.org/10.1038/s41598-025-92082-wwww.nature.com/scientificreports/
+--- Page 18 ---
+by refining feature extraction methods and implementing advanced normalization techniques, achieving 
+consistent F-measure increases across both datasets. Y edroudj boosts the F-measure by 1.339% over MSP-CNN 
+on BossBase 1.01 and by 1.374% on BOWS-2. LEA further increases the F-measure by 1.490% over Y edroudj 
+on BossBase 1.01 and 1.616% on BOWS-2, proving advantageous in detecting subtle manipulations in legally 
+sensitive scenarios. Lastly, MLR and RL-GAN implement complex strategies using multi-layered networks and 
+generative adversarial models. MLR improves accuracy over LEA by 1.950% on BossBase 1.01 and 1.175% on 
+BOWS-2. RL-GAN further elevates performance, increasing F-measure by 1.952% over MLR on BossBase 1.01 
+and 1.875% on BOWS-2. These models excel at managing uneven datasets and optimizing initial weight training 
+with advanced DRL techniques, showcasing substantial progress in the efficiency and adaptability of steganalysis 
+technology across diverse and dynamic environments.
+The proposed model significantly outperforms the leading model, RL-GAN, with improvements in accuracy 
+by 6.435% (increasing from 85.595 to 92.030%), F-measure by 3.252% (from 89.900 to 93.152%), and G-means 
+by 3.242% (from 89.006 to 92.248%) on the BossBase 1.01 dataset. On the BOWS-2 dataset, it similarly surpasses 
+RL-GAN by enhancing accuracy by 6.157% (from 79.601 to 86.758%), F-measure by 6.678% (from 85.156 to 
+91.834%), and G-means by 6.691% (from 84.242 to 90.933%). When evaluating the proposed model against 
+its derivatives—Proposed w/o AL, Proposed w/o PPO, and Proposed w/o HO, it is clear that each component 
+significantly contributes to optimal performance. On the BossBase 1.01 dataset, removing any component 
+leads to a decrease in performance metrics; notably, the absence of active learning has the most substantial 
+impact, reducing accuracy and F-measure by approximately 4.88% and 5.152%, respectively. A similar pattern 
+is observed on the BOWS-2 dataset, where removing active learning results in a reduction of about 7.913%% 
+in accuracy and 6.925% in F-measure. These enhancements demonstrate the benefits of incorporating AL, off-
+policy PPO, and HO in steganalysis. The AL component strategically selects the most informative samples for 
+labeling, which reduces dependence on large volumes of labeled data while preserving model performance. 
+PPO improves decision-making efficiency, enabling the model to adjust to varied and complex steganographic 
+patterns in real-time. Moreover, the HO element finely tunes the hyperparameters of the model to ensure robust 
+convergence and superior generalization. This sophisticated integration of techniques enables the model to 
+achieve outstanding sensitivity and specificity across datasets, which is particularly effective in detecting subtle 
+steganographic alterations under various embedding conditions. The consistent and significant performance 
+improvements across both datasets affirm the reliability of the proposed model for practical steganalysis 
+applications.
+The statistical analysis of the performance of our proposed model on both the BossBase 1.01 and BOWS-
+2 datasets reveals a consistent pattern of superiority across various metrics. Using paired t-tests to evaluate 
+the significance of performance differences between our model and existing models, we found statistically 
+significant improvements in all metrics, accuracy, F-measure, G-means, and AUC, across both datasets. For 
+the BossBase 1.01 dataset, our proposed model outperformed the next best model, RL-GAN, with p-values 
+indicating statistically solid significance in all metrics: accuracy ( p = 0.031), F-measure ( p = 0.024), G-means 
+(p = 0.035), and AUC ( p = 0.029). These results suggest that the enhancements in our model are robust, providing 
+superior predictive accuracy and demonstrating a comprehensive improvement in handling the specific 
+challenges of the BossBase 1.01 dataset. Similarly, in the BOWS-2 dataset, the improvements were equally 
+pronounced. Comparisons between our proposed model and the RL-GAN model again showed favorable 
+results with significant p-values: accuracy ( p = 0.045), F-measure ( p = 0.038), G-means ( p = 0.042), and AUC 
+(p = 0.033). The confidence intervals for metrics such as AUC, which ranged from 0.790 to 0.856, reaffirm the 
+reliability of these results. The consistency of these findings across two diverse datasets validates the effectiveness 
+of our model. It underscores its adaptability to different environments and ability to maintain high performance 
+under varying conditions. This consistency and statistical significance in the results highlight the potential of 
+our model for broader application in real-world settings, where robustness and adaptability are crucial. The 
+superior performance of our model, as demonstrated through rigorous statistical testing, strongly supports its 
+deployment in scenarios requiring high accuracy and reliability in predictive modeling.
+Tables  5 and 6 offer an in-depth analysis of the computational efficiency of various deep learning models, 
+assessing their runtime and GPU usage across the BossBase 1.01 and BOWS-2 datasets. For the BossBase 1.01 
+dataset, the computational analysis highlights significant differences in how each model utilizes resources. The 
+Model Runtime (s) GPU usage (GB)
+CVTStego-Net [56] 2658 9.7
+GTSCT-Net [57] 2956 8.6
+HSVGG [58] 3058 7.4
+MSP-CNN [59] 2589 9.2
+Y edroudj [60] 2741 10.6
+LEA [61] 3258 7.8
+MLR [62] 3125 9.6
+RL-GAN [63] 2920 6.5
+Proposed 3026 8.9
+Table 5 . Detailed comparison of runtime and GPU usage across different deep learning models for image 
+steganalysis on the bossbase 1.01 dataset. 
+Scientific Reports  |         (2025) 15:7340 18 | https://doi.org/10.1038/s41598-025-92082-wwww.nature.com/scientificreports/
+--- Page 19 ---
+CVTStego-Net, despite its longer runtime of 2658 s, requires a substantial 9.7 GB of GPU, suggesting a less 
+efficient use of computational resources. Conversely, the RL-GAN stands out for its lower GPU usage of 6.5 GB 
+and a moderately quick runtime of 2920 s, indicating a more balanced approach between speed and resource 
+utilization. Notably, the proposed model showcases a competitive runtime of 3026 s with an 8.9 GB GPU usage, 
+positioning it well among the more efficient models in balancing computational load and processing time. In the 
+BOWS-2 dataset, computational efficiency varies even more widely. The MSP-CNN model registers the lowest 
+runtime at 2451  s but consumes 12.4 GB of GPU, indicating intense computational activity during shorter 
+operational periods. Contrastingly, the LEA model, which clocks the longest runtime at 3568 s, manages a mid-
+range GPU usage of 8.6 GB, suggesting less efficient time management but moderate resource consumption. The 
+proposed model, with a runtime of 3285 s and 9.4 GB of GPU usage, reflects a reasonable compromise between 
+runtime efficiency and GPU load, aligning it closer to the more efficient models. Across both datasets, models 
+like RL-GAN and the proposed model consistently show better management of runtime and GPU resources, 
+hinting at optimized internal architectures that balance computational speed and resource usage. These models 
+provide valuable benchmarks for evaluating the efficiency of steganalysis models, underscoring the importance 
+of optimizing both runtime and GPU usage to enhance overall model performance.
+Figure  6 illustrates the loss trajectories over 250 epochs during the training and validation stages, analyzed 
+across both the BossBase 1.01 and BOWS-2 datasets. For the BossBase 1.01 dataset, the training and validation 
+loss curves from the BossBase 1.01 dataset show a classic convergence pattern where the training loss consistently 
+decreases, indicating effective learning and adaptation by the model. The validation loss also declines with 
+noticeable fluctuations, suggesting some variance in how the model performs with unseen data. These fluctuations 
+can indicate the struggle of the model to generalize, potentially due to overfitting or sensitivity to specific features 
+in the validation set. However, the relatively close convergence of training and validation losses towards the end 
+of the epochs suggests that the model can learn generalized features, though the variability points to potential 
+improvements in model robustness or training strategies. For the BOWS-2 dataset, the training and validation 
+losses show a downward trend, but the validation loss is notably more erratic, with sharper peaks and troughs. 
+This increased variance in validation loss compared to the BossBase 1.01 dataset could indicate more complex 
+or noisy data characteristics in BOWS-2, challenging the generalization capabilities of the model. The peaks 
+in validation loss may correspond to epochs where the parameter adjustments of the model do not favor the 
+validation data, possibly due to overfitting or suboptimal learning rates. The wider gap between the training and 
+validation losses towards the later epochs also underscores a potential overfitting issue, where the model tunes 
+closely to the nuances of the training data at the expense of its performance on new, unseen data.
+Fig. 6 . Training and validation loss curves over 250 epochs for the proposed model on the ( a) BossBase 1.01 
+dataset and ( b) BOWS-2 datasets. Model Runtime (s) GPU usage (GB)
+CVTStego-Net [56] 2856 10.7
+GTSCT-Net [57] 3045 9.1
+HSVGG [58] 3256 8.7
+MSP-CNN [59] 2789 10.5
+Y edroudj [60] 2451 12.4
+LEA [61] 3568 8.6
+MLR [62] 3562 9.6
+RL-GAN [63] 3052 11.7
+Proposed 3285 9.4
+Table 6 . Detailed comparison of runtime and GPU usage across different deep learning models for image 
+steganalysis on the BOWS-2 dataset. 
+Scientific Reports  |         (2025) 15:7340 19 | https://doi.org/10.1038/s41598-025-92082-wwww.nature.com/scientificreports/
+--- Page 20 ---
+Figure  7 demonstrates the impact of AL on the accuracy of models trained on the BossBase 1.01 and BOWS-
+2 datasets. The graphs depict the improvement in model performance as the proportion of labeled samples 
+increases. This is showcased by comparing a version of the proposed model that incorporates AL with one 
+that does not. For the BossBase 1.01 dataset, the graph reveals a pronounced upward trajectory in model 
+accuracy with AL, starting from approximately 62.5% at a 10% labeling ratio and climbing to about 92% when 
+all samples are labeled. This substantial performance boost can be attributed to the strategic capability of AL 
+to focus on the most informative samples during training. This optimizes learning efficiency and elevates the 
+overall effectiveness of the model. In contrast, the model without AL shows a more gradual increase in accuracy, 
+beginning at the same initial point but plateauing at around 78%, even with complete data utilization. The stark 
+contrast between these curves highlights how AL can significantly enhance model performance by leveraging 
+even a limited amount of labeled data. Similarly, the graph for the BOWS-2 dataset illustrates the benefits of AL. 
+The model equipped with AL starts at around 57.5% accuracy and steadily advances to approximately 86% as the 
+labeling ratio reaches 100%. This consistent rise demonstrates the enhanced capability of the model to adjust and 
+fine-tune its parameters more effectively when empowered by AL. Conversely, the model devoid of AL, while 
+showing improvement, only reaches a peak accuracy of about 72%, underscoring the substantial advantages 
+AL provides in achieving greater learning gains from progressively labeled data. The comparative analysis 
+across both datasets underscores the pivotal role of AL in boosting model accuracy. AL speeds up and deepens 
+the learning process, allowing the model to attain higher accuracy with fewer labeled samples. This aspect is 
+particularly vital in fields like steganalysis, where detection accuracy can critically influence the outcomes.
+Figure  8 displays the decision-making time distributions for the proposed model across two different datasets, 
+BossBase 1.01 and BOWS-2, as applied in Real-Time Bidding (RTB) environments. The histogram indicates the 
+frequency of decision-making times for both datasets. The histograms show a clear distinction between the two 
+datasets regarding decision-making speed. The decision times for BossBase 1.01 are generally quicker, clustering 
+mostly between 40 ms and 100 ms. In contrast, the BOWS-2 dataset spans a broader range, mostly between 
+60 ms and 160 ms, with a peak of around 80 ms. This suggests that the decision-making algorithm applied to 
+BOWS-2 may be dealing with more complex bidding scenarios or data that is more difficult to process efficiently. 
+Several peaks in the distribution for BOWS-2 indicate modal behaviors in decision-making processes, possibly 
+due to different types of auction environments or variability in the complexity of bids it handles. On the other 
+hand, the more compact distribution of BossBase 1.01 suggests a more consistent and potentially optimized 
+decision-making process for the conditions presented in this dataset.
+Figure  9 showcases four samples with heatmaps generated using SHAP (SHapley Additive exPlanations), 
+providing visual insights into regions that significantly influence the predictions of the model in image 
+steganalysis. These heatmaps use colors such as red and orange to indicate areas impacting the decision-making 
+process of the model, suggesting possible data embedding locations. The first image shows a mountainous 
+terrain, with the lower areas displaying noticeable warmth. This warmth indicates that these areas, with their 
+complex textures, are likely targets for embedding steganographic data as they can better mask alterations. The 
+second image displays a mountain scene covered in mist with distinct warm spots throughout the clouds. This 
+indicates potential steganographic manipulations due to the natural variability of cloud textures that can conceal 
+modifications well. The third image features a historic plaza with a pronounced heatmap on the pavement at the 
+center. The warmer colors here suggest a high likelihood of data being embedded in the uniform textures of the 
+ground, effectively hiding minor changes. The fourth image illustrates a cityscape at dusk, with vibrant warmth 
+along the roads and building fronts, pinpointing these as key interest areas. The diverse textures and shadows 
+in these urban settings likely help to conceal embedded data. Each heatmap distinctively shows how the model 
+examines various image features for signs of steganographic content, underscoring the value of these visual tools 
+in boosting the detection capabilities of steganalysis models against sophisticated embedding techniques. This 
+Fig. 7 . Graphs demonstrating the relationship between the proportion of labeled data and the performance 
+metrics for the proposed model on the ( a) BOSSbase 1.01 and ( b) BOWS-2 datasets. 
+Scientific Reports  |         (2025) 15:7340 20 | https://doi.org/10.1038/s41598-025-92082-wwww.nature.com/scientificreports/
+--- Page 21 ---
+visual analysis is essential for refining training processes and enhancing the overall effectiveness of steganalysis 
+methods in real-world applications.
+Figure  10 illustrates the performance of the model across varying payload sizes within the spatial and JPEG 
+domains, specifically focusing on BPP and bits per non-zero Alternating Current (AC) coefficient. The analysis 
+shows that the detection capabilities of the model vary significantly, with the most notable differences appearing 
+at lower payload sizes. In the spatial domain, as represented by BPP , the accuracy and F-measure of the model 
+improve notably as the payload size increases from 0.1 to 0.5 BPP . However, the most substantial gains are 
+observed at lower BPP values, indicating the exceptional skill of the model in detecting subtle manipulations 
+common in smaller payloads. This capability is critical for practical applications where steganographic alterations 
+must be minimally invasive to avoid detection. Similarly, in the JPEG domain, the trends in bits per non-zero 
+AC coefficient mirror those observed with BPP , with performance metrics increasing as the payload size grows. 
+Like in the spatial domain, the most pronounced improvements occur at the lower end of the payload spectrum, 
+reinforcing the sensitivity of the model to less overt steganographic modifications. This pattern emphasizes the 
+utility of the model in scenarios requiring higher stealth, and steganographic payloads are kept low to evade 
+traditional detection methods. The data conclusively demonstrates the optimized performance of the model for 
+lower payloads, meeting the critical needs of digital security applications where detecting minimally intrusive 
+Fig. 9 . SHAP heatmaps illustrate key areas influencing steganalysis model decisions, highlighting potential 
+data embedding spots in diverse scenes. 
+Fig. 8 . Histogram comparing the decision-making times of the proposed model on the BossBase 1.01 and 
+BOWS-2 datasets, illustrating variations in RTB environments. 
+Scientific Reports  |         (2025) 15:7340 21 | https://doi.org/10.1038/s41598-025-92082-wwww.nature.com/scientificreports/
+--- Page 22 ---
+steganographic content is crucial. This detailed analysis validates the effectiveness of the model across a broad 
+spectrum of steganographic scenarios and highlights its particular proficiency in handling scenarios with lower 
+levels of data manipulation.
+Analysis of robustness
+To enhance our understanding of the robustness of our model, particularly in managing adversarial examples, 
+we conducted comprehensive evaluations using the Fast Gradient Sign Method (FGSM)95 and Projected 
+Gradient Descent (PGD)96. FGSM is a one-step attack method where the input is modified along the direction 
+of the gradient of the loss function concerning the input, scaled to a specified epsilon value. This method quickly 
+generates adversarial examples but may need to explore the input space more thoroughly. In contrast, PGD is 
+an iterative attack that repeatedly applies small updates in the direction of the gradient, carefully projecting 
+these modifications back into an epsilon-constrained space after each step. This approach is more powerful than 
+FGSM as it methodically searches for the most effective adversarial example within a defined perturbation range. 
+Both methods are chosen for their relevance in simulating real-world attacks and evaluating the robustness of 
+our model against both rapid and sophisticated adversarial tactics. The results of our tests using FGSM and PGD 
+adversarial conditions on the BossBase 1.01 and BOWS-2 datasets are detailed in Tables  7, 8 and 9, and 10.
+For FGSM adversarial conditions in the BossBase 1.01 dataset, the performance metrics under adversarial 
+conditions reveal consistent improvements from CVTStego-Net to the proposed model across all metrics. 
+Beginning with the accuracy of CVTStego-Net of 63.677%, each model consistently improves, culminating 
+in the proposed model achieving an impressive accuracy of 81.281%, representing a 27.65% improvement. 
+Fig. 10 . Graph showing model performance variation across payload sizes in spatial and JPEG domains on the 
+(a) BOSSbase 1.01 and ( b) BOWS-2 datasets, emphasizing enhanced detection at lower payloads. 
+Scientific Reports  |         (2025) 15:7340 22 | https://doi.org/10.1038/s41598-025-92082-wwww.nature.com/scientificreports/
+--- Page 23 ---
+Similar gains are evident in F-measure and G-means, with the proposed model reaching 87.168% and 89.247%, 
+respectively, marking substantial enhancements from the initial values of 69.929% and 70.024% shown by 
+CVTStego-Net. The improvement is particularly significant with RL-GAN, the best model prior to the proposed 
+one, which achieved an accuracy of 75.661%, F-measure of 81.778%, and G-means of 80.852%. Compared to 
+the proposed model, the improvements are 7.37% in accuracy, 6.58% in F-measure, and 10.42% in G-means, 
+underscoring the robustness of the design of the proposed model against adversarial examples. For the BOWS-
+2 dataset, the results offer a comparable analysis. The progression in model performance is consistent, starting 
+with CVTStego-Net at an accuracy of 58.667% and culminating with the proposed model at 76.619%. This 
+represents a 30.65% improvement from the baseline model. F-measure and G-means follow similar patterns, 
+with the proposed model significantly outperforming the initial metrics (from 65.782–84.283% in F-measure 
+and from 64.870–82.349% in G-means). When directly compared to RL-GAN, which previously topped the 
+performance charts with an accuracy of 69.864%, F-measure of 77.411%, and G-means of 76.481%, the proposed 
+model shows improvement rates of 9.68% in accuracy, 8.89% in F-measure, and 7.72% in G-means. These rates 
+demonstrate the enhanced capability of the proposed model’ to maintain high performance even under the 
+stress of FGSM attacks.Model Accuracy F-measure G-means AUC
+CVTStego-Net [56] 61.293 ± 0.756 66.313 ± 0.061 66.402 ± 0.612 0.544 ± 0.240
+GTSCT-Net [57] 62.576 ± 0.326 67.791 ± 0.541 67.892 ± 0.539 0.572 ± 0.337
+HSVGG [58] 64.143 ± 0.162 69.075 ± 0.362 69.172 ± 0.216 0.590 ± 0.565
+MSP-CNN [59] 65.920 ± 0.396 70.312 ± 0.541 70.410 ± 0.796 0.614 ± 0.955
+Y edroudj [60] 67.878 ± 0.125 71.844 ± 0.782 71.960 ± 0.744 0.635 ± 0.545
+LEA [61] 70.008 ± 0.223 73.668 ± 0.587 73.797 ± 0.672 0.670 ± 0.283
+MLR [62] 71.876 ± 0.497 74.888 ± 0.078 75.022 ± 0.235 0.701 ± 0.104
+RL-GAN [63] 73.256 ± 0.199 76.174 ± 0.374 76.312 ± 0.299 0.716 ± 0.742
+Proposed 79.446 ± 0.025 86.756 ± 0.025 88.756 ± 0.025 0.786 ± 0.025
+Table 9 . Performance metrics comparison among deep learning models under PGD adversarial conditions for 
+image steganalysis on the bossbase 1.01 dataset. Model Accuracy F-measure G-means AUC
+CVTStego-Net [56] 58.667 ± 0.822 65.782 ± 0.334 64.870 ± 0.198 0.564 ± 0.001
+GTSCT-Net [57] 60.523 ± 0.098 67.082 ± 0.628 66.159 ± 0.111 0.596 ± 0.001
+HSVGG [58] 62.199 ± 0.907 68.764 ± 0.757 67.847 ± 0.441 0.615 ± 0.002
+MSP-CNN [59] 63.901 ± 0.016 70.276 ± 0.578 69.366 ± 0.541 0.644 ± 0.009
+Y edroudj [60] 65.047 ± 0.453 72.375 ± 0.855 71.466 ± 0.387 0.675 ± 0.004
+LEA [61] 67.046 ± 0.226 74.486 ± 0.746 73.573 ± 0.415 0.695 ± 0.009
+MLR [62] 68.808 ± 0.429 76.281 ± 0.535 75.352 ± 0.849 0.712 ± 0.006
+RL-GAN [63] 69.864 ± 0.998 77.411 ± 0.111 76.481 ± 0.567 0.729 ± 0.004
+Proposed 76.619 ± 0.453 84.283 ± 0.903 82.349 ± 0.278 0.796 ± 0.001
+Table 8 . Performance metrics comparison among deep learning models under FGSM adversarial conditions 
+for image steganalysis on the BOWS-2 dataset. Model Accuracy F-measure G-means AUC
+CVTStego-Net [56] 63.677 ± 0.637 69.929 ± 0.388 70.024 ± 0.466 0.560 ± 0.002
+GTSCT-Net [57] 65.499 ± 0.107 71.377 ± 0.609 72.481 ± 0.972 0.581 ± 0.003
+HSVGG [58] 66.987 ± 0.438 73.411 ± 0.375 72.516 ± 0.041 0.604 ± 0.00
+MSP-CNN [59] 68.926 ± 0.085 75.364 ± 0.659 74.460 ± 0.484 0.638 ± 0.001
+Y edroudj [60] 70.267 ± 0.782 76.699 ± 0.684 75.796 ± 0.060 0.673 ± 0.008
+LEA [61] 72.264 ± 0.336 78.429 ± 0.912 78.505 ± 0.004 0.696 ± 0.004
+MLR [62] 73.666 ± 0.820 79.913 ± 0.329 78.992 ± 0.159 0.715 ± 0.004
+RL-GAN [63] 75.661 ± 0.516 81.778 ± 0.854 80.852 ± 0.358 0.737 ± 0.005
+Proposed 81.281 ± 0.528 87.168 ± 0.239 89.247 ± 0.570 0.807 ± 0.002
+Table 7 . Performance metrics comparison among deep learning models under FGSM adversarial conditions 
+for image steganalysis on the bossbase 1.01 dataset. 
+Scientific Reports  |         (2025) 15:7340 23 | https://doi.org/10.1038/s41598-025-92082-wwww.nature.com/scientificreports/
+--- Page 24 ---
+For PGD adversarial conditions in the BossBase 1.01 dataset, CVTStego-Net had the lowest scores of 
+61.293% in accuracy and 66.313% in F-measure, and we observed consistent improvements across all subsequent 
+models. The proposed model culminates these improvements by achieving 79.446% in accuracy and 86.756% in 
+F-measure, marking improvement rates of 29.65% and 30.86% over CVTStego-Net, respectively. Compared to 
+RL-GAN, previously the most robust model, the proposed model shows an improvement of 8.44% in accuracy 
+and 13.94% in F-measure. Significantly, the proposed model reaches 88.756% in G-means and 0.786 in AUC, 
+surpassing the 76.312% in G-means and 0.716 in AUC recorded by RL-GAN, with improvement rates of 16.34% 
+and 9.78%, respectively. The results offer a comparable analysis for the BOWS-2 dataset, demonstrating the 
+superior performance of the proposed model. Starting from the initial metrics of CVTStego-Net (56.260% 
+in accuracy and 60.708% in F-measure), there is a clear and consistent improvement across the board. The 
+proposed model achieves an accuracy of 75.721% and an F-measure of 83.544%, which are improvements of 
+34.57% and 37.63% over CVTStego-Net, respectively. Compared to RL-GAN, which had the highest scores 
+among previous models (68.532% accuracy and 72.698% F-measure), the proposed model demonstrates 
+substantial improvement rates of 10.50% in accuracy and 14.92% in F-measure. Regarding G-means and AUC, 
+the proposed model records 84.622% and 0.782, respectively, compared to 72.776% and 0.706 in RL-GAN. These 
+figures represent improvement rates of 16.28% in G-means and 10.76% in AUC, showcasing the robustness of 
+the proposed model against sophisticated adversarial attacks like PGD.
+The effectiveness of our model against adversarial attacks like FGSM and PGD highlights its value in theory 
+and practical applications, particularly in digital security and steganalysis. In real-world situations, adversarial 
+attacks are a genuine threat, especially when steganography hides harmful data in digital media. For example, 
+attackers often use advanced techniques to modify images in cybersecurity. The demonstrated resistance of our 
+model to these tactics means it can reliably detect hidden data, ensuring the integrity of information. Additionally, 
+the effectiveness of the model against both quick (FGSM) and carefully designed (PGD) attacks makes it ideal for 
+use in high-stakes areas like legal investigations or secure communications. This versatility means our model can 
+handle different security challenges, offering strong protection against various threats. By integrating our model 
+into existing digital forensics frameworks, organizations can enhance their ability to preemptively identify and 
+mitigate risks associated with hidden data, thereby bolstering their overall security posture.
+Analysis of off-policy PPO
+Figure  11 offers a side-by-side comparison of on-policy and off-policy optimization algorithms applied within a 
+predictive model over 250 epochs using the BossBase 1.01 and BOWS-2 datasets. For the BossBase 1.01 dataset, 
+the graph reveals how the off-policy PPO algorithm quickly reduces loss early in training, highlighting its 
+Fig. 11 . Performance comparison of on-policy and off-policy PPO algorithms on the proposed model over 
+250 epochs on the ( a) BossBase 1.01 and ( b) BOWS-2 datasets. Model Accuracy F-measure G-means AUC
+CVTStego-Net [56] 56.260 ± 0.476 60.708 ± 0.785 60.814 ± 0.496 0.538 ± 0.320
+GTSCT-Net [57] 58.124 ± 0.850 62.472 ± 0.672 62.557 ± 0.359 0.562 ± 0.482
+HSVGG [58] 59.830 ± 0.318 63.983 ± 0.305 64.058 ± 0.182 0.601 ± 0.031
+MSP-CNN [59] 61.376 ± 0.108 65.899 ± 0.379 65.968 ± 0.944 0.623 ± 0.491
+Y edroudj [60] 63.326 ± 0.170 67.636 ± 0.671 67.716 ± 0.297 0.641 ± 0.703
+LEA [61] 65.351 ± 0.699 69.473 ± 0.619 69.552 ± 0.768 0.652 ± 0.932
+MLR [62] 67.458 ± 0.638 71.128 ± 0.323 71.200 ± 0.823 0.698 ± 0.189
+RL-GAN [63] 68.532 ± 0.096 72.698 ± 0.284 72.776 ± 0.389 0.706 ± 0.386
+Proposed 75.721 ± 0.890 83.544 ± 0.037 84.622 ± 0.319 0.782 ± 0.883
+Table 10 . Performance metrics comparison among deep learning models under PGD adversarial conditions 
+for image steganalysis on the BOWS-2 dataset. 
+Scientific Reports  |         (2025) 15:7340 24 | https://doi.org/10.1038/s41598-025-92082-wwww.nature.com/scientificreports/
+--- Page 25 ---
+effectiveness in leveraging a broad range of data, including historical experiences. This rapid early performance 
+enhancement indicates a swift improvement in the predictive accuracy of the model. After this precipitous drop, 
+the decline in loss moderates, reflecting continued but slower learning. In contrast, the on-policy algorithm 
+(depicted by the red line) shows a gradual decrease in loss, suggesting a methodical refinement of the predictions 
+of the model. This slower optimization rate, typical of on-policy methods that learn from contemporaneously 
+generated data, tends to provide greater stability, albeit at the expense of speed. Turning to the BOWS-2 dataset, 
+similar patterns emerge but with notable distinctions. The off-policy PPO still achieves a rapid initial loss 
+reduction, affirming its capacity to adapt quickly to complex datasets. However, subsequent fluctuations in loss 
+are more marked than those observed in the BossBase 1.01 dataset, hinting at intermittent challenges related 
+to data complexity affecting the learning process. The on-policy algorithm, maintaining a steady loss reduction 
+rate, suggests that while it may be slower to optimize, it offers a more consistent learning progression. This can 
+be particularly beneficial in complex or noisy data scenarios where stability is crucial.
+Figure  12 demonstrates the progression of the performance of the agent in the reinforcement learning 
+environment across the BossBase 1.01 and BOWS-2 datasets. The graph depicting the evolution of the 
+performance of the agent on the BossBase 1.01 dataset shows a clear and steady upward trend in the rewards 
+collected over 100 episodes. Initially, the rewards exhibit some variability, indicative of the exploratory phase 
+where the agent is testing different strategies to grasp the dynamics of the environment. This exploration period 
+is crucial as it allows the agent to experiment with various actions without immediate concern for maximizing 
+rewards, which is fundamental to developing a robust policy. As the episodes progress, the rewards stabilize and 
+increase more consistently, suggesting that the agent is learning and refining its policy based on accumulated 
+experiences. This rising reward trend demonstrates the growing proficiency of the agent in navigating the 
+environment and optimizing its actions to maximize returns. In contrast, the performance graph for the BOWS-
+2 dataset shows greater fluctuations in the collected rewards throughout the 100 episodes. The initial phase is 
+marked by significant ups and downs, reflecting the struggles and adjustments of the agent as it encounters 
+various challenges within the environment. These fluctuations are typical of environments with potentially 
+higher complexity or more variables affecting the decisions of the agent. Despite the volatility, a discernible 
+upward trend indicates that the agent is gradually improving its strategy. However, the continued variability 
+suggests that the agent is still learning and has yet to fully converge to an optimal policy. The pattern observed 
+here highlights the complexities inherent in the BOWS-2 environment, which may require more sophisticated 
+strategies or a longer learning period for the agent to achieve optimal performance.
+Analysis of DE
+This section evaluates the performance of the DE algorithm against a collection of well-established metaheuristic 
+optimization methods for hyperparameter tuning. This evaluation encompasses five basic algorithms, including, 
+Random Search (RS), Grid Search (GS), hyperband, Bayesian Optimization (BO), Genetic Algorithm (GA), 
+and six metaheuristic algorithms, including, Human Mental Search (HMS)97, Salp Swarm Algorithm (SSA)98, 
+Cuckoo Optimization Algorithm (COA)99, Firefly Algorithm (FA)100, Bat Algorithm (BA)101, Artificial Bee 
+Colony (ABC)102. The results, derived from the BossBase 1.01 and BOWS-2 datasets, are detailed in Tables  11 
+and 12.
+For the BOWS-2 dataset, DE significantly outperforms all other algorithms, achieving an accuracy of 
+92.030%, F-measure of 93.152%, G-means of 92.248%, and AUC of 0.897. Compared to the next highest 
+performer, ABC, with accuracy, F-measure, and G-means at 71.331%, 79.119%, and 79.194%, respectively, the 
+results of DE are especially impressive. The improvement rates of DE over ABC are substantial, with a 29.04% 
+increase in accuracy, 17.74% in F-measure, and 16.53% in G-means. Further comparison with basic algorithms 
+like RS and GS, which show performance levels of 61.293% and 62.999%, respectively, in accuracy, underscores 
+the remarkable efficiency of DE. DE improves accuracy by over 50% compared to RS and GS, demonstrating 
+its superior capability in fine-tuning model parameters over traditional methods. Analyzing the BossBase 1.01 
+dataset, DE stands out with an accuracy of 86.758%, F-measure of 91.834%, G-means of 90.933%, and AUC 
+of 0.823. When compared to the next best performer, the ABC algorithm, which scored 68.110% in accuracy, 
+Fig. 12 . Tracking agent performance improvements in the RL environment across the ( a) BossBase 1.01 and 
+(b) BOWS-2 datasets over 100 episodes. 
+Scientific Reports  |         (2025) 15:7340 25 | https://doi.org/10.1038/s41598-025-92082-wwww.nature.com/scientificreports/
+--- Page 26 ---
+74.422% in F-measure, and 73.511% in G-means, DE boasts improvement rates of 27.45% in accuracy, 23.39% in 
+F-measure, and 23.66% in G-means. These are substantial margins that highlight the efficiency of DE in navigating 
+complex hyperparameter spaces more effectively than its counterparts. The other metaheuristic algorithms, like 
+FA and BA, also fall short when matched against DE, with DE achieving higher improvement rates in all metrics. 
+The superior performance of DE is even more evident than traditional methods like RS and GS. Compared 
+to RS, DE shows a massive improvement of 49.85% in accuracy and 43.05% in F-measure, demonstrating the 
+exceptional ability of DE to fine-tune model parameters to achieve optimal performance. These results validate 
+the effectiveness of DE in hyperparameter tuning and demonstrate its adaptability and robustness across various 
+Fig. 13 . Trajectories of loss minimization for the DE optimization process across the ( a) BossBase 1.01 and ( b) 
+BOWS-2 datasets over 250 iterations. Algorithm Accuracy F-measure G-means AUC
+RS 57.933 ± 0.022 64.259 ± 0.488 62.847 ± 0.455 0.562 ± 0.057
+GS 58.649 ± 0.792 64.771 ± 0.564 63.319 ± 0.017 0.568 ± 0.084
+Hyperband 59.620 ± 0.632 65.533 ± 0.407 64.591 ± 0.838 0.573 ± 0.061
+BO 60.009 ± 0.117 66.120 ± 0.494 65.175 ± 0.399 0.582 ± 0.045
+GA 61.737 ± 0.521 67.406 ± 0.329 66.464 ± 0.602 0.591 ± 0.040
+HMS 59.669 ± 0.056 66.611 ± 0.793 65.701 ± 0.419 0.560 ± 0.004
+SSA 61.315 ± 0.871 68.407 ± 0.853 67.489 ± 0.091 0.579 ± 0.007
+COA 62.614 ± 0.105 69.552 ± 0.131 68.636 ± 0.310 0.597 ± 0.009
+FA 64.110 ± 0.585 71.061 ± 0.075 71.168 ± 0.677 0.631 ± 0.007
+BA 66.080 ± 0.913 72.839 ± 0.603 70.953 ± 0.614 0.652 ± 0.001
+ABC 68.110 ± 0.650 74.422 ± 0.960 73.511 ± 0.333 0.683 ± 0.008
+DE 86.758 ± 0.948 91.834 ± 0.926 90.933 ± 0.080 0.823 ± 0.002
+Table 12 . Performance metrics comparison among basic and metaheuristic algorithms for hyperparameter 
+optimization on the BOWS-2 dataset. Algorithm Accuracy F-measure G-means AUC
+RS 61.293 ± 0.182 69.027 ± 0.077 68.072 ± 0.342 0.542 ± 0.208
+GS 62.999 ± 0.360 70.421 ± 0.715 70.476 ± 0.622 0.552 ± 0.431
+Hyperband 63.124 ± 0.479 71.531 ± 0.583 70.585 ± 0.550 0.562 ± 0.060
+BO 65.513 ± 0.958 73.994 ± 0.094 72.058 ± 0.860 0.580 ± 0.030
+GA 66.701 ± 0.362 72.359 ± 0.826 71.413 ± 0.203 0.572 ± 0.016
+HMS 64.679 ± 0.771 70.759 ± 0.633 70.854 ± 0.009 0.560 ± 0.009
+SSA 65.819 ± 0.539 72.615 ± 0.195 72.710 ± 0.105 0.583 ± 0.002
+COA 67.644 ± 0.716 74.453 ± 0.267 74.557 ± 0.347 0.604 ± 0.008
+FA 69.033 ± 0.279 75.928 ± 0.194 76.024 ± 0.802 0.631 ± 0.005
+BA 70.231 ± 0.515 77.676 ± 0.891 77.765 ± 0.137 0.651 ± 0.005
+ABC 71.331 ± 0.054 79.119 ± 0.574 79.194 ± 0.096 0.671 ± 0.001
+DE 92.030 ± 0.217 93.152 ± 0.663 92.248 ± 0.417 0.897 ± 0.004
+Table 11 . Performance metrics comparison among basic and metaheuristic algorithms for hyperparameter 
+optimization on the bossbase 1.01 dataset. 
+Scientific Reports  |         (2025) 15:7340 26 | https://doi.org/10.1038/s41598-025-92082-wwww.nature.com/scientificreports/
+--- Page 27 ---
+datasets and operational scenarios. The consistently superior performance of DE across all metrics and datasets 
+robustly supports its potential to enhance model performance across various applications.
+Figure  13 provides a detailed visualization of the loss minimization trajectory during the DE optimization 
+process, showcasing results for the BossBase 1.01 and BOWS-2 datasets over 250 iterations. For the BossBase 
+1.01 dataset, the initial sharp decline in the loss, illustrated by a steep drop in the blue line, signifies rapid 
+gains in reducing the value of the objective function. Significant improvements characterize this early phase, 
+indicating that the initial parameters were substantially off their optimal settings. As iterations proceed, the 
+loss curve flattens, reflecting a slowdown in the rate of improvement, which suggests that the algorithm is 
+approaching an optimal solution and making finer adjustments. Comparatively, the BOWS-2 dataset shows 
+an even more pronounced initial drop in loss, quickly stabilizing into a gradual descent. This indicates that 
+the DE algorithm effectively swiftly adjusted the parameters to near-optimal values, with subsequent iterations 
+refining the solution. The lesser degree of fluctuation in the loss trajectory of this dataset, compared to that of 
+BossBase 1.01, might suggest that the optimization landscape of the BOWS-2 dataset is less complex or that 
+the DE algorithm is particularly well-suited to the characteristics of this dataset. Both graphs exemplify the 
+capability of the DE algorithm to effectively explore and exploit the solution space, rapidly moving towards 
+optimal parameters and then fine-tuning them. The stabilization phase in later iterations across both datasets 
+signifies diminishing returns in loss reduction, which is typical as the algorithm exhausts the potential for large-
+scale improvements and focuses on incremental gains. These visualizations underscore the effectiveness of DE 
+in handling diverse datasets and highlight its robust performance in optimizing complex functions within varied 
+operational contexts.
+Discussion
+The proposed model in this article introduces an innovative approach to image steganalysis by incorporating 
+active learning with off-policy PPO and hyperparameter optimization through the DE algorithm to address 
+major challenges, such as the need for extensive pre-labeled image datasets and hyperparameter optimization. 
+We conducted detailed experiments and ablation studies to highlight the superiority of our model over existing 
+technologies and to identify the contributions of each component. Table  13 offers a comprehensive comparative 
+analysis between our and the best existing methods. Notably, our model consistently outperforms the RL-GAN 
+model, previously the best technology, across two datasets, BossBase 1.01 and BOWS-2. The improvements are 
+evident in critical metrics such as accuracy, F-measure, and AUC. Specifically, our model achieves accuracy 
+improvements of 7.5% on the BossBase 1.01 dataset and 9.0% on the BOWS-2 dataset, demonstrating its 
+enhanced ability to detect steganographic content accurately. The F-measure shows increases of 3.6% and 7.8% 
+on these datasets, indicating the robust detection capability of our model. The most significant enhancement is 
+seen in the AUC metric, where our model achieves increases of 15.3% on BossBase 1.01 and 14.6% on BOWS-2 
+compared to the RL-GAN. These AUC improvements confirm the ability of our model to distinguish between 
+steganographic and non-steganographic images, which is crucial for practical applications.
+The superiority of the proposed model mainly stems from its strategic integration of active learning with off-
+policy DRL and advanced hyperparameter optimization through the DE algorithm. Active learning, especially 
+using off-policy DRL, improves the performance of the model by selectively focusing on data that presents 
+challenges or uncertainties. This targeted training approach helps the model quickly overcome its weaknesses 
+instead of training indiscriminately on all data. Consequently, this results in a more efficient training process, 
+enhancing numerical outcomes. Moreover, using the DE algorithm for hyperparameter optimization significantly 
+enhances the ability of the model to adapt and perform optimally under various conditions. Hyperparameters 
+control the learning process and greatly influence the ability of the model to generalize from training data to 
+unseen scenarios. The DE algorithm optimizes these parameters to keep the model within the best operating 
+range, preventing common issues like overfitting or underfitting in complex image steganalysis models. This 
+optimization directly leads to higher performance metrics, such as notable improvements in accuracy, F-measure, 
+and AUC scores. These innovations, active learning through off-policy DRL and hyperparameter optimization 
+via DE, address critical limitations of previous models, which often need to improve with efficient data use 
+and suboptimal learning configurations. The proposed model achieves superior performance by focusing on 
+the most informative samples and tuning the learning process to its optimal state, enhancing its reliability and 
+effectiveness in practical steganalysis applications.
+Off-policy DRL is a crucial aspect of our model, enabling strategic data selection. Unlike on-policy methods, 
+off-policy learning can utilize data from past and current policies, allowing the model to learn from a broader range 
+of experiences. This continuous improvement aspect enhances the ability of the model to adapt and optimize. 
+Using off-policy DRL in our model ensures the continuous improvement and refinement of the decision-making Dataset
+MetricBOWS-2 BOWS-2
+Best previous modelPerformance of the 
+proposed modelPercentage 
+difference Best previous modelPerformance of the 
+proposed modelPercentage 
+difference
+Accuracy RL-GAN (85.595%) 92.030% 7.5% RL-GAN (79.601%) 86.758% 9.0%
+F-measure RL-GAN (89.900%) 93.152% 3.6% RL-GAN (85.156%) 91.834% 7.8%
+AUC RL-GAN (0.778) 0.897 15.3% RL-GAN (0.718) 0.823 14.6%
+Table 13 . Comparative performance of the proposed model vs. best-existing models for image steganalysis on 
+the bossbase 1.01 and BOWS-2 datasets. 
+Scientific Reports  |         (2025) 15:7340 27 | https://doi.org/10.1038/s41598-025-92082-wwww.nature.com/scientificreports/
+--- Page 28 ---
+strategy concerning which data points to label. This method supports the active learning component by ensuring 
+that the selections made contribute effectively to the training of the model, thus maximizing the utility of every 
+labeled instance and reducing the need for extensively annotated datasets.
+The differential evolution algorithm for hyperparameter optimization offers a robust, systematic method for 
+tuning. DE outperforms traditional grid or random search using a population-based approach that evaluates 
+multiple candidate solutions simultaneously. This capability allows for a more comprehensive exploration of 
+the solution space, improving the likelihood of finding a near-optimal set of hyperparameters. Additionally, 
+employing mutations and crossover within DE helps navigate local optima, thereby finding solutions that more 
+straightforward optimization algorithms might miss. In our model, the application of DE ensures that the 
+learning algorithm and feature extraction processes are finely adjusted to work in tandem efficiently, optimizing 
+the overall learning and predictive accuracy of the system.
+The theoretical implications of our research are significant. By integrating off-policy deep reinforcement 
+learning with active learning and advanced hyperparameter optimization techniques, the model sets a new 
+benchmark for efficiency and effectiveness in image steganalysis. This integration improves the practicality of 
+employing machine learning for security applications and pushes the boundaries of what can be achieved with 
+limited data resources. The ability of the model to learn effectively from minimal labeled data while continuously 
+adapting its strategy based on the insights gathered from the environment represents a substantial advancement 
+in machine learning theory. This approach could be applied to other domains requiring efficient data utilization 
+and robust learning mechanisms, potentially revolutionizing how machine learning models are developed and 
+deployed in resource-constrained scenarios.
+The limitations of the proposed model can be summarized as follows:
+• Sensitivity to noisy data: The performance of the model can degrade when exposed to noisy or low-quality 
+data, which is common in real-world scenarios. Noise can obscure the features necessary for accurate steg -
+analysis, leading to false positives or negatives. To address this, we can incorporate data augmentation tech -
+niques during training to simulate various noise conditions, thereby improving the robustness of the model. 
+Additionally, implementing advanced noise reduction algorithms in the preprocessing stage can help clean 
+the data before it is fed into the model.
+• Limited generalization Capability: While our model performs well on the BossBase 1.01 and BOWS-2 data -
+sets, its ability to generalize to other datasets or steganographic techniques is not guaranteed. This limitation 
+arises from the model being trained and validated on specific datasets, which may not encompass the full 
+diversity of possible steganographic methods. To enhance generalization, we propose expanding the training 
+dataset to include various images and steganographic techniques. Transfer learning techniques can also adapt 
+the model to new datasets with minimal retraining.
+• Scalability issues for large-scale datasets: As our model becomes more complex, scalability becomes a bigger 
+challenge, particularly with the increased training and inference times needed for large datasets. To address 
+this, using efficient, lightweight model architectures like MobileNets or EfficientNets is crucial. Designed to be 
+less computationally demanding while maintaining accuracy, these architectures are perfect for real-time ap -
+plications needing fast processing. Additionally, parallel processing and distributed training are effective ways 
+to improve scalability. Using multiple GPUs or spreading tasks across computing clusters can greatly reduce 
+training times and more effectively handle larger datasets. These strategies make our model more efficient and 
+ensure it is practical for use in environments where quick data processing is crucial.
+• Real-time application constraints: The current implementation of the model may not be suitable for real-time 
+applications due to its extensive computational requirements and processing time. To address this, optimizing 
+the model for faster inference times is crucial. Techniques such as model distillation can significantly enhance 
+real-time performance, where a smaller model is trained to mimic the predictions of a larger model. Integrat -
+ing hardware accelerators like Field-Programmable Gate Arrays (FPGAs) or Tensor Processing Units (TPUs) 
+can also boost the speed of the model in real-time environments.
+• Data annotation bottleneck: Even though the model employs active learning to reduce the need for labeled 
+data, the process still requires human intervention for labeling, which can be a bottleneck. This dependency 
+on human annotation limits the scalability and efficiency of the active learning process. Automating parts of 
+the annotation process using semi-supervised or self-supervised learning techniques can alleviate this issue. 
+These methods leverage large amounts of unlabeled data to improve model performance, reducing the reli -
+ance on extensive human labeling efforts.
+Conclusion
+This study successfully demonstrates a novel active learning approach to image steganalysis that substantially 
+enhances detection capabilities while reducing reliance on extensive labeled datasets. By integrating off-policy 
+DRL for strategic data selection, our method improves sample efficiency and significantly boosts learning 
+outcomes. The use of multiple CNNs to analyze image features at various structural levels, coupled with 
+periodic retraining of the classifier with newly labeled data, ensures the continuous improvement of the model 
+in accuracy. Furthermore, applying the DE algorithm effectively addresses the sensitivity of the DRL model to 
+hyperparameters, optimizing the performance of the model across various settings. Testing on the BossBase 
+1.01 and BOWS-2 datasets has validated our approach, with the model achieving high F-measures, 93.152% and 
+91.834%, and proving its robust capability to differentiate between untouched and steganographic images. This 
+research advances digital security through more effective image steganalysis and sets a precedent for the efficient 
+use of machine learning resources in security-sensitive applications.
+In future work, we aim to expand our current approach by integrating semi-supervised learning techniques 
+into our active learning framework. This will enable the model to use labeled and unlabeled data, reducing 
+Scientific Reports  |         (2025) 15:7340 28 | https://doi.org/10.1038/s41598-025-92082-wwww.nature.com/scientificreports/
+--- Page 29 ---
+its reliance on extensive labeled datasets. Semi-supervised learning will enhance the generalization ability and 
+detection accuracy of the model, particularly in situations with limited labeled data. Additionally, future studies 
+will explore how our model can be applied to various steganographic techniques. As digital communication 
+technologies advance, so do the data hiding methods. We aim to develop adaptive strategies that allow the 
+model to detect and quickly adapt to new steganographic techniques. We also plan to investigate multi-modal 
+learning, which combines data from different sources, such as images and text, to boost detection capabilities. 
+By continuously refining and updating the model, we aim to ensure its robustness in detecting advanced 
+steganographic methods and its applicability in real-world environments where security threats are constantly 
+evolving. These future research directions will help maintain the effectiveness of our approach in addressing 
+digital security challenges.
+Data availability
+The datasets analyzed in the current study are available from the corresponding author on reasonable request.
+Received: 11 November 2024; Accepted: 25 February 2025
+References
+ 1. Tu, B. et al. Anomaly detection in hyperspectral images using adaptive graph frequency location (IEEE Transactions on Neural 
+Networks and Learning Systems, 2024).
+ 2. Butora, J. & Bas, P . Size-Independent reliable CNN for RJCA steganalysis. IEEE Trans. Inf. Forensics Secur. , (2024).
+ 3. Y ao, F., Zhang, H. & Gong, Y . Difsg2-ccl: Image reconstruction based on special optical properties of water body. IEEE Photonics 
+Technol. Lett. , (2024).
+ 4. De La Croix, N. J., Ahmad, T. & Han, F. Comprehensive survey on image steganalysis using deep learning. Array, 100353. (2024).
+ 5. Farooq, N. & Selwal, A. Image steganalysis using deep learning: AS systematic review and open research challenges. J. Ambient 
+Intell. Humaniz. Comput.  14(6), 7761–7793 (2023).
+ 6. Ghoul, S., Sulaiman, R. & Shukur, Z. A review on security techniques in image steganography . Int. J. Adv. Comput. Sci. Appl. , 14(6) 
+(2023).
+ 7. Rustad, S., Andono, P . N. & Shidik, G. F. Digital image steganography survey and investigation (goal, assessment, method, 
+development, and dataset). Signal Process.  206, 108908. (2023).
+ 8. Agarwal, S. & Jung, K-H. Digital image steganalysis using entropy driven deep neural network. J. Inform. Secur. Appl.  84, 103799 
+(2024).
+ 9. Shankar, D. D. & Azhakath, A. S. Random embedded calibrated statistical blind steganalysis using cross validated support vector 
+machine and support vector machine with particle swarm optimization. Sci. Rep.  13 (1), 2359 (2023).
+ 10. Suryawanshi, G., Mali, S. N. & Patil, P . D. Multiclass discriminator for blind steganalysis using statistical features of digital images. 
+in International Conference on Smart Trends in Computing and Communications , Springer. (2023).
+ 11. Shankar, D. D., Khalil, N. & Azhakath, A. S. Moderate embed cross validated and feature reduced steganalysis using principal 
+component analysis in Spatial and transform domain with support vector machine and support vector machine-Particle swarm 
+optimization. Multimed.Tools Appl.  82(7), 10249–10276 (2023).
+ 12. Wang, Y ., Zhang, R. & Liu, J. RLS-DTS: Reinforcement-learning Linguistic Steganalysis in distribution-transformed Scenario 
+(IEEE Signal Processing Letters, 2023).
+ 13. Michaylov, K. D. & Sarmah, D. K. Steganography and steganalysis for digital image enhanced forensic analysis and recommendations . 
+J. Cyber Secur. Technol. , 1–27. (2024).
+ 14. Qasim, H. A. & Mohammed, R. S. Lightweight steganography technique in the internet of things: A survey. Al-Salam J. Eng. 
+Technol.  3(1), 97–108 (2024).
+ 15. Maulana, M. S., Widianto, S. R. & Sasongko, A. Steganography based on the B217AN Algorithm for secret messages on flip 
+horizontal and resize image. (2023).
+ 16. Kuznetsov, O., Frontoni, E. & Chernov, K. Beyond traditional steganography: Enhancing security and performance with spread 
+spectrum image steganography. Appl. Intell.  54(7), 5253–5277 (2024).
+ 17. Zainal, N., Hoshi, A. R., Ismail, M., Rahem, A. A. R. T. & Wadi, S. M. A hybrid steganography and watermark algorithm for 
+copyright protection by using multiple embedding approaches. Bull. Electr. Eng. Inf.  13(3), 1877–1896 (2024).
+ 18. Kheddar, H., Hemis, M., Himeur, Y ., Megías, D. & Amira, A. Deep learning for steganalysis of diverse data types: A review of 
+methods, taxonomy, challenges and future directions. Neurocomputing , 127528. (2024).
+ 19. Boroumand, M., Chen, M. & Fridrich, J. Deep residual network for steganalysis of digital images. IEEE Trans. Inf. Forensics Secur.  
+14(5), 1181–1193 (2018).
+ 20. Moravvej, S. V . et al. RLMD-PA: A reinforcement learning ‐based myocarditis diagnosis combined with a population ‐based 
+algorithm for pretraining weights. 8733632 (Contrast Media & Molecular Imaging, 2022).  (2022).
+ 21. Ren, W ., Jin, N. & OuY ang, L. Phase space graph convolutional network for chaotic time series learning (IEEE Transactions on 
+Industrial Informatics, 2024).
+ 22. Amin, S. U., Hussain, A., Kim, B. & Seo, S. Deep learning based active learning technique for data annotation and improve the 
+overall performance of classification models. Expert Syst. Appl.  228, 120391 (2023).
+ 23. Fowler, Z., Kokilepersaud, K. P ., Prabhushankar, M. & AlRegib, G. Clinical trial active learning. in Proceedings of the 14th ACM 
+International Conference on Bioinformatics, Computational Biology, and Health Informatics . (2023).
+ 24. Li, X. et al. Unlabeled data selection for active learning in image classification. Sci. Rep.  14(1), 424 (2024).
+ 25. Takezoe, R. et al. Deep active learning for computer vision: past and future . APSIPA Trans. Signal. Inform. Process.  12(1) (2023).
+ 26. Dhiman, G. et al. Multi-modal active learning with deep reinforcement learning for target feature extraction in multi-media 
+image processing applications. Multimedia Tools Appl.  82(4), 5343–5367 (2023).
+ 27. Tharwat, A. & Schenck, W . A survey on active learning: State-of-the-art, practical challenges and research directions. Mathematics  
+11(4), 820 (2023).
+ 28. Li, S. E. Deep reinforcement learning, in reinforcement learning for sequential decision and optimal control. Springer. 365–402. 
+(2023).
+ 29. Gan, Y ., Y an, R., Tan, X., Wu, Z. & Xing, J. Transductive Off-policy Proximal Policy Optimization. (2024).
+ 30. Ogunsanya, M., Isichei, J. & Desai, S. Grid search hyperparameter tuning in additive manufacturing processes. Manuf. Lett.  35, 
+1031–1042 (2023).
+ 31. Mahardika, T. N. Q., Fuadah, Y . N., Jeong, D. U. & Lim, K. M. PPG signals-based blood-pressure Estimation using grid search in 
+hyperparameter optimization of CNN–LSTM. Diagnostics  13(15), 2566 (2023).
+ 32. Mohan, B. & Badra, J. A novel automated superlearner using a genetic algorithm-based hyperparameter optimization. Adv. Eng. 
+Softw.  175, 103358 (2023).
+Scientific Reports  |         (2025) 15:7340 29 | https://doi.org/10.1038/s41598-025-92082-wwww.nature.com/scientificreports/
+--- Page 30 ---
+ 33. Shafiee, A., Rastegar Moghadam, H., Merikhipour, M. & Lin, J. Analyzing post-pandemic remote work accessibility for equity 
+through machine learning analysis. in International Conference on Transportation and Development 2024 . (2024).
+ 34. Vincent, A. M. & Jidesh, P . An improved hyperparameter optimization framework for automl systems using evolutionary 
+algorithms. Sci. Rep.  13(1), 4737 (2023).
+ 35. Li, M. et al. Ao-detr: Anti-overlapping detr for x-ray prohibited items detection (IEEE Transactions on Neural Networks and 
+Learning Systems, 2024).
+ 36. Wu, D., Sun, B. & Shang, M. Hyperparameter learning for deep learning-based recommender systems (IEEE Transactions on 
+Services Computing, 2023).
+ 37. Van Schyndel, R. G., Tirkel, A. Z. & Osborne, C. F. A digital watermark. in Proceedings of 1st international conference on image 
+processing . IEEE. (1994).
+ 38. Cogranne, R. et al. A cover image model for reliable steganalysis . in Information Hiding: 13th International Conference, IH  Prague, 
+Czech Republic, May 18–20, 2011, Revised Selected Papers 13. Springer. (2011).
+ 39. Esmaeili, M., Oskouei, A. R., Mirhadizadeh, S. A., Hoshyar, N. & TSE WT, and Prediction of hydrodynamic bearing performance 
+based on effective parameters by neural network. Int. J. Eng. Manage. Sci.  7(2), 92–99 (2016).
+ 40. Sedighi, V ., Cogranne, R. & Fridrich, J. Content-adaptive steganography by minimizing statistical detectability. IEEE Trans. Inf. 
+Forensics Secur.  11(2), 221–234 (2015).
+ 41. Holub, V . & Fridrich, J. Digital image steganography using universal distortion. in Proceedings of the first ACM workshop on 
+Information hiding and multimedia security . (2013).
+ 42. Shi, H., Dong, J., Wang, W ., Qian, Y . & Zhang, X. SSGAN: Secure steganography based on generative adversarial networks. 
+in Advances in Multimedia Information Processing–PCM 2017: 18th Pacific-Rim Conference on Multimedia, Harbin, China, 
+September 28–29 , Revised Selected Papers, Part I 18. 2018. Springer. (2017).
+ 43. Y ou, W ., Zhang, H. & Zhao, X. A Siamese CNN for image steganalysis. IEEE Trans. Inf. Forensics Secur.  16, 291–306 (2020).
+ 44. Essa, A. & Wu, I. Multibit least significant bit matching: A novel approach to image steganography. in Multimodal Image 
+Exploitation and Learning 2024. SPIE. (2024).
+ 45. Nashat, D. & Mamdouh, L. A least significant bit steganographic method using Hough transform technique. J. Netw. Netw. Appl.  
+3(2), 73–80 (2023).
+ 46. Pramanik, S. An adaptive image steganography approach depending on integer wavelet transform and genetic algorithm. 
+Multimedia Tools Appl.  82(22), 34287–34319 (2023).
+ 47. Xie, G., Ren, J., Marshall, S., Zhao, H. & Li, R. A novel gradient-guided post-processing method for adaptive image steganography. 
+Sig. Process.  203, 108813 (2023).
+ 48. Zhang, L., Lu, Y ., Li, T. & Lu, G. Joint adaptive robust steganography network (IEEE Transactions on Industrial Informatics, 
+2024).
+ 49. Li, G., Feng, B., He, M., Weng, J. & Lu, W . High-capacity coverless image steganographic scheme based on image synthesis. Sig. 
+Process. Image Commun.  111, 116894 (2023).
+ 50. Huang, R., Lian, C., Dai, Z., Li, Z. & Ma, Z. A novel hybrid image synthesis-mapping framework for steganography without 
+embedding. IEEE Access. , (2023).
+ 51. Huo, L., Chen, R., Wei, J. & Huang, L. A high-capacity and high-security image steganography network based on chaotic mapping 
+and generative adversarial networks. Appl. Sci.  14(3), 1225 (2024).
+ 52. Al Rubaie, S. F. & Al-Azawi, M. K. M. High capacity double precision image steganography based on chaotic maps. Bull. Electr. 
+Eng. Inf.  13(1), 320–331 (2024).
+ 53. Amit, Agarwal, A., Gupta, S., Sanadhya, M., Kumar, A. & Singh, A. CNN-based adversarial embedding for image steganograpy. 
+in International Conference on Information Technology . Springer. (2023).
+ 54. Kumar, S. & Soundrapandiyan, R. A cooperative three-player game theory approach for designing an ideal video steganography 
+framework. Imaging Sci. J. , 1–28. (2023).
+ 55. Xu, Y ., Ding, L., He, P ., Lu, Z. & Zhang, J. A memory-efficient tri-stage polynomial multiplication accelerator using 2D coupled-
+BFUs. IEEE Transactions on Circuits And Systems I: Regular Papers, (2024).
+ 56. Bravo-Ortiz, M. A. et al. CVTStego-Net: A convolutional vision transformer architecture for Spatial image steganalysis. J. Inform. 
+Secur. Appl.  81, 103695 (2024).
+ 57. Zhou, Z. et al. Global texture sensitive convolutional transformer for medical image steganalysis. (2024).
+ 58. Jeyaprakash, H., Chokkalingam, B. S., Mohan, S. & V V , and Stego detection: Image steganalysis using a novel hidden Stego visual 
+geometry Group–Based CNN classification. J. Appl. Secur. Res.  18(4), 979–999 (2023).
+ 59. Ntivuguruzwa, J. D. L. C. & Ahmad, T. A convolutional neural network to detect possible hidden data in Spatial domain images. 
+Cybersecurity  6(1), 23 (2023).
+ 60. Vijjapu, A. et al. Steganalysis using Convolutional Neural Networks-Y edroudj Net. in 2023 International Conference on Computer 
+Communication and Informatics (ICCCI) . IEEE. (2023).
+ 61. Liu, S. et al. Image steganalysis of low embedding rate based on the attention mechanism and transfer learning. Electronics  12(4), 
+969 (2023).
+ 62. Sun, Y . Enhancing image steganalysis via integrated reinforcement learning and dilated convolution techniques. Signal, Image 
+Video Process.   1–16. (2024).
+ 63. Al-Obaidi, S. A. R., Lighvan, M. Z. & Asadpour, M. Enhanced image steganalysis through reinforcement learning and generative 
+adversarial networks Intell. Decis. Technol.   1–24. (2024).
+ 64. Sutton, R. S. Reinforcement learning: An introduction (A Bradford Book, 2018).
+ 65. Schulman, J. Trust region policy optimization. (2015).
+ 66. Schulman, J., Wolski, F., Dhariwal, P ., Radford, A. & Klimov, O. Proximal policy optimization algorithms.  (2017).
+ 67. Xia, J. et al. Blind super-resolution via meta-learning and markov chain Monte Carlo simulation. (IEEE Transactions on Pattern 
+Analysis and Machine Intelligence, 2024).
+ 68. Zhou, Z. et al. Resource-saving and high ‐robustness image sensing based on binary optical computing, 2400936, (Laser & 
+Photonics Reviews, 2024).
+ 69. Zhou, G. & Liu, X. Orthorectification model for extra-length linear array imagery. IEEE Trans. Geosci. Remote Sens.  60, 1–10 
+(2022).
+ 70. Zhou, G. et al. Orthorectification of Fisheye image under equidistant projection model. Remote Sens.  14 (17), 4175 (2022).
+ 71. Shi, H., Hayat, M. & Cai, J. Unified open-vocabulary dense visual prediction. (IEEE Transactions on Multimedia, 2024).
+ 72. Chu, L. et al. A deniable encryption method for modulation-based DNA storage. Interdisciplinary Sciences: Comput. Life Sci.  
+16(4), 872–881 (2024).
+ 73. Moravvej, S. V ., Mousavirad, S. J., Oliva, D., Schaefer, G. & Sobhaninia, Z. An improved de algorithm to optimise the learning 
+process of a bert-based plagiarism detection model. in 2022 IEEE Congress on Evolutionary Computation (CEC). IEEE. (2022).
+ 74. Y ang, J. et al. Concrete crack segmentation based on UAV-enabled edge computing. Neurocomputing  485, 233–241 (2022).
+ 75. Dina, A. S., Siddique, A. & Manivannan, D. A deep learning approach for intrusion detection in internet of things using focal loss 
+function. Internet Things  22, 100699 (2023).
+ 76. Najafi, H. et al. A novel method for 3D lung tumor reconstruction using generative models. Diagnostics  14(22), 2604 (2024).
+ 77. Meng, S. et al. A robust infrared small target detection method jointing multiple information and noise prediction: Algorithm and 
+benchmark. (IEEE Transactions on Geoscience and Remote Sensing, 2023).
+Scientific Reports  |         (2025) 15:7340 30 | https://doi.org/10.1038/s41598-025-92082-wwww.nature.com/scientificreports/
+--- Page 31 ---
+ 78. Roshanzamir, M. et al. Enhancing interpretability in machine learning: A focus on genetic network programming, its variants, 
+and applications. in International Work-Conference on the Interplay Between Natural and Artificial Computation . Springer. (2024).
+ 79. Shi, H., Dao, S. D. & Cai, J. LLMFormer: Large language model for open-vocabulary semantic segmentation. Int. J. Comput. 
+Vision , 1–18. (2024).
+ 80. Mirzaee Moghaddam Kasmaee, A. et al. ELRL-MD: A deep learning approach for myocarditis diagnosis using cardiac magnetic 
+resonance images with ensemble and reinforcement learning integration. Physiol. Meas.  (2024).
+ 81. Guo, T., Yuan, H., Hamzaoui, R., Wang, X. & Wang, L. Dependence-based coarse-to-fine approach for reducing distortion 
+accumulation in G-PCC attribute compression. (IEEE Transactions on Industrial Informatics, 2024).
+ 82. Y ang, L. & Shami, A. On hyperparameter optimization of machine learning algorithms: Theory and practice. Neurocomputing  
+415, 295–316 (2020).
+ 83. Liu, K. et al. On image transformation for partial discharge source identification in vehicle cable terminals of high-speed trains 
+(High Voltage, 2024).
+ 84. Y ao, X. et al. A novel image encryption scheme for DNA storage systems based on DNA hybridization and gene mutation. 
+Interdisciplinary Sciences: Comput. Life Sci.  15(3), 419–432 (2023).
+ 85. Feurer, M. & Hutter, F. Hyperparameter optimization. Automated machine learning: Methods, systems, challenges,  3–33. (2019).
+ 86. Bean, J. C. Genetic algorithms and random keys for sequencing and optimization. ORSA J. Comput.  6(2), 154–160 (1994).
+ 87. Khanmohammadidoustani, S., HassanzadehKermanshahi, K., Mohammadi, A. & Kermanshahi, S. Evaluating acceptance of a 
+more strict plate control policy among motorcycle riders in Tehran. Int. J. Transp. Eng.  11 (1), 1301–1311 (2023).
+ 88. Ebrahimi Orimi, H., Esmaeili, M., Refahi Oskouei, A., Mirhadizadehd, S. & Tse, P . Defect detection of helical gears based on 
+time–frequency analysis and using multi-layer fusion network. Nondestructive Test. Evaluation . 32(4), 363–380 (2017).
+ 89. Ma, Y ., Y ang, Z., Li, T., Xu, L. & Qiao, Y . Image steganalysis method based on cover selection and adaptive filtered residual 
+network. Computers Graphics  115, 43–54 (2023).
+ 90. Swarnkar, N., Thomas, A. & Selwal, A. A generalized image steganalysis approach via decision level fusion of deep models. 
+Multimedia Tools Appl.  83(14), 43513–43538 (2024).
+ 91. Li, X. & Wang, Z. Vaccine for digital images against steganography. Sci. Rep.  14(1), 21340 (2024).
+ 92. Yu, S. et al. Radar target complex high-resolution range profile modulation by external time coding metasurface. (IEEE 
+Transactions on Microwave Theory and Techniques, 2024).
+ 93. Taherinavid, S. et al. Automatic transportation mode classification using a deep reinforcement learning approach with smartphone 
+sensors. (IEEE Access, 2023).
+ 94. Cheng, D., Chen, L., Lv, C., Guo, L. & Kou, Q. Light-guided and cross-fusion U-Net for anti-illumination image super-resolution. 
+IEEE Trans. Circuits Syst. Video Technol.  32(12), 8436–8449 (2022).
+ 95. Naqvi, S. M. A., Shabaz, M., Khan, M. A. & Hassan, S. I. Adversarial attacks on visual objects using the fast gradient sign method. 
+J. Grid Comput.  21(4), 52 (2023).
+ 96. Peng, Y . et al. Enhancing the anti-steganalysis ability of steganography via adversarial examples. Multimedia Tools Appl.  83(2), 
+6227–6247 (2024).
+ 97. Mousavirad, S. J., Schaefer, G. & Ebrahimpour-Komleh, H. The human mental search algorithm for solving optimisation 
+problems. Enabling AI Appl. Data Sci.  27–47. (2021).
+ 98. Tubishat, M. et al. Dynamic salp swarm algorithm for feature selection. Expert Syst. Appl.  164, 113873 (2021).
+ 99. Y ang, X-S. & Deb, S. Cuckoo search via lévy flights. in 2009 World Congress on Nature & Biologically Inspired Computing (NaBIC). 
+IEEE.  (2009).
+ 100. Y ang, X-S. Firefly algorithm, stochastic test functions and design optimisation. Int. J. bio-inspired Comput.  2(2), 78–84 (2010).
+ 101. Yildizdan, G. & Baykan, Ö. K. A novel modified Bat algorithm hybridizing by differential evolution algorithm. Expert Syst. Appl.  
+141, 112949 (2020).
+ 102. Vakilian, S., Moravvej, S. V . & Fanian, A. Using the artificial bee colony (ABC) algorithm in collaboration with the fog nodes in the 
+Internet of Things three-layer architecture . in 29th Iranian Conference on Electrical Engineering (ICEE)  IEEE. (2021).
+Author contributions
+L.B.: Conceptualization, Methodology, Validation, Investigation, Resources, Writing—original draft, Writing—
+review & editing, Visualization. N.L.: Software, Data curation, Funding acquisition, Validation, Formal analysis, 
+Investigation. J.Y .: Conceptualization, Methodology, Software, Writing—review & editing, Visualization. O.A.: 
+Writing—review & editing, Visualization. F.A.: Methodology, Software, Validation, Formal analysis, Writing—
+review & editing. A.T.: Investigation, Resources, Writing—original draft, Project administration. Z.A.S.: Pro -
+ject administration, Data curation, Funding acquisition, Resources. R.A.: Conceptualization, Software, Formal 
+analysis, Investigation. P .P .: Methodology, Validation, Visualization, Data curation, Writing—review & editing. 
+L.Y .P .: Methodology, Validation, Visualization, Data curation, Writing—review & editing.
+Funding
+This work was funded by the Researchers Supporting Project Number (RSPD2025R681) King Saud University, 
+Riyadh, Saudi Arabia.
+Declarations
+Competing interests
+The authors declare no competing interests.
+Additional information
+Correspondence  and requests for materials should be addressed to J.Y . or P .P .
+Reprints and permissions information  is available at www.nature.com/reprints .
+Publisher’s note Springer Nature remains neutral with regard to jurisdictional claims in published maps and 
+institutional affiliations.
+Scientific Reports  |         (2025) 15:7340 31 | https://doi.org/10.1038/s41598-025-92082-wwww.nature.com/scientificreports/
+--- Page 32 ---
+Open Access   This article is licensed under a Creative Commons Attribution-NonCommercial-NoDerivatives 
+4.0 International License, which permits any non-commercial use, sharing, distribution and reproduction in 
+any medium or format, as long as you give appropriate credit to the original author(s) and the source, provide 
+a link to the Creative Commons licence, and indicate if you modified the licensed material. Y ou do not have 
+permission under this licence to share adapted material derived from this article or parts of it. The images or 
+other third party material in this article are included in the article’s Creative Commons licence, unless indicated 
+otherwise in a credit line to the material. If material is not included in the article’s Creative Commons licence 
+and your intended use is not permitted by statutory regulation or exceeds the permitted use, you will need to 
+obtain permission directly from the copyright holder. To view a copy of this licence, visit  h t t p : / / c r  e a t i v e c o m m o 
+n s . o r g / l i c e n  s e s / b y - n c - n d / 4 . 0 /     .  
+© The Author(s) 2025 
+Scientific Reports  |         (2025) 15:7340 32 | https://doi.org/10.1038/s41598-025-92082-wwww.nature.com/scientificreports/

@@ -1,0 +1,37 @@
+# Python cache/build artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Project-generated large outputs
+data/
+runs/
+results/
+external_srnet/
+
+# Model artifacts and logs
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.npz
+*.npy
+*.log
